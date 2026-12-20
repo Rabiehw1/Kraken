@@ -1,3 +1,4 @@
+// Modified by Kraken contributors on 2026-12-20 for Kraken's name.
 #include "stdafx.h"
 #include "overlay_big_picture_game_details.h"
 #include "Emu/system_utils.hpp"

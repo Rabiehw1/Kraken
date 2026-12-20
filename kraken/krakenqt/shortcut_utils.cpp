@@ -1,3 +1,4 @@
+// Modified by Kraken contributors on 2026-12-20 for Kraken's name.
 #include "stdafx.h"
 #include "shortcut_utils.h"
 #include "steam_utils.h"
@@ -315,7 +316,7 @@ namespace gui::utils
 		const std::string launcher_path = macos_dir + "launcher";
 
 		std::string launcher_content;
-		fmt::append(launcher_content, "#!/bin/bash\nopen -b net.kraken.kraken --args %s", target_cli_args);
+		fmt::append(launcher_content, "#!/bin/bash\nopen -b io.github.rabiehw1.kraken --args %s", target_cli_args);
 
 		fs::file launcher_file(launcher_path, fs::read + fs::rewrite);
 		if (!launcher_file)
@@ -352,7 +353,7 @@ namespace gui::utils
 										  "\t<string>\?\?\?\?</string>\n"
 #if defined(ARCH_ARM64)
 										  "\t<key>CFBundleIdentifier</key>\n"
-										  "\t<string>net.kraken" + (serial.empty() ? "" : ("." + serial)) + "</string>\n"
+										  "\t<string>io.github.rabiehw1.kraken" + (serial.empty() ? "" : ("." + serial)) + "</string>\n"
 										  "\t<key>LSArchitecturePriority</key>\n"
 										  "\t<array>\n"
 										  "\t\t<string>arm64</string>\n"

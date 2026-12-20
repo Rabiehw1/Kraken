@@ -1,4 +1,5 @@
 #!/bin/sh -ex
+# Modified by Kraken contributors on 2026-12-20 for Kraken's name.
 
 CPU_ARCH="${1:-win64}"
 COMPILER="${2:-msvc}"

@@ -1,5 +1,7 @@
+// Modified by Kraken contributors on 2026-12-20 for Arcadia and for Kraken's name.
 #include "stdafx.h"
 #include "kraken_version.h"
+#include "kraken_release.h"
 #include "git-version.h"
 #include "Utilities/StrUtil.h"
 
@@ -32,24 +34,14 @@ namespace kraken
 
 	std::string get_version_and_branch()
 	{
-		// Add branch and commit hash to version on frame unless it's master.
-		if (kraken::get_branch() != "master"sv && kraken::get_branch() != "HEAD"sv)
-		{
-			return get_verbose_version();
-		}
-
-		// Get version by substringing VersionNumber-buildnumber-commithash to get just the part before the dash
-		std::string version = kraken::get_version().to_string();
-
-		const auto last_minus = version.find_last_of('-');
-		version = version.substr(0, last_minus);
-
-		return version;
+		// Kraken's release number (v0.1.N), shown in window titles.
+		return KRAKEN_RELEASE_VERSION;
 	}
 
 	std::string get_verbose_version()
 	{
-		std::string version = fmt::format("%s | %s", kraken::get_version().to_string(), get_branch());
+		// Kraken's release, then the RPCS3 code base it came from.
+		std::string version = fmt::format("%s (RPCS3 %s | %s)", KRAKEN_RELEASE_VERSION, kraken::get_version().to_string(), get_branch());
 		if (is_local_build())
 		{
 			fmt::append(version, " | local_build");
@@ -59,7 +51,7 @@ namespace kraken
 
 	bool is_release_build()
 	{
-		static constexpr bool is_release_build = std::string_view(KRAKEN_GIT_FULL_BRANCH) == "Kraken/kraken/master"sv;
+		static constexpr bool is_release_build = std::string_view(KRAKEN_GIT_FULL_BRANCH) == "Rabiehw1/Kraken/main"sv;
 		return is_release_build;
 	}
 

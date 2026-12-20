@@ -1,3 +1,4 @@
+// Modified by Kraken contributors on 2026-12-20 for Kraken's name.
 #include "stdafx.h"
 #include "Emu/emu_callbacks.h"
 #include "Emu/System.h"
@@ -1562,11 +1563,11 @@ static NEVER_INLINE error_code savedata_op(ppu_thread& ppu, u32 operation, u32 v
 	lv2_sleep(ppu, 250);
 	ppu.state += cpu_flag::wait;
 
-	// Check if KRAKEN_BLIST section exist in PARAM.SFO
+	// Check if RPCS3_BLIST section exist in PARAM.SFO (Kraken keeps RPCS3's name, so saves move between the two)
 	// This section contains the list of files in the save ordered as they would be in BSD filesystem
 	std::vector<std::string> blist;
 
-	if (const auto it = psf.find("KRAKEN_BLIST"); it != psf.cend())
+	if (const auto it = psf.find("RPCS3_BLIST"); it != psf.cend())
 		blist = fmt::split(it->second.as_string(), {"/"}, false);
 
 	// Get save stats
@@ -2245,7 +2246,7 @@ static NEVER_INLINE error_code savedata_op(ppu_thread& ppu, u32 operation, u32 v
 		// add file list per FS order to PARAM.SFO
 		std::string final_blist;
 		final_blist = fmt::merge(blist, "/");
-		psf::assign(psf, "KRAKEN_BLIST", psf::string(utils::align(::size32(final_blist) + 1, 4), final_blist));
+		psf::assign(psf, "RPCS3_BLIST", psf::string(utils::align(::size32(final_blist) + 1, 4), final_blist));
 
 		// Write all files in temporary directory
 		auto& fsfo = all_files["PARAM.SFO"];

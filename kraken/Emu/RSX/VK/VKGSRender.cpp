@@ -1,3 +1,4 @@
+// Modified by Kraken contributors on 2026-12-20 for Kraken's name.
 #include "Emu/RSX/VK/vkutils/descriptors.h"
 #include "stdafx.h"
 #include "../Overlays/overlay_compile_notification.h"
@@ -410,7 +411,8 @@ VKGSRender::VKGSRender(rsx::context* ctx, rsx::display_output* output) noexcept 
 	g_fxo->need<rsx::dma_manager>();
 	g_fxo->need<vk::driver_manager_thread>();
 
-	if (!m_instance.create("Kraken"))
+	// Kraken: keeps RPCS3's Vulkan application name, which GPU drivers' application profiles match
+	if (!m_instance.create("RPCS3"))
 	{
 		rsx_log.fatal("Could not find a Vulkan compatible GPU driver. Your GPU(s) may not support Vulkan, or you need to install the Vulkan runtime and drivers");
 		m_device = VK_NULL_HANDLE;

@@ -1,3 +1,4 @@
+// Modified by Kraken contributors on 2026-12-20 for Kraken's name.
 #include "keyboard_pad_handler.h"
 #include "pad_thread.h"
 #include "Emu/Io/pad_config.h"

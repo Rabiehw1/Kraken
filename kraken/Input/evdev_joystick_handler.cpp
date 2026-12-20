@@ -1,3 +1,4 @@
+// Modified by Kraken contributors on 2026-12-20 for Kraken's name.
 // This makes debugging on windows less painful
 //#define HAVE_LIBEVDEV
 

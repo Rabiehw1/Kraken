@@ -1,3 +1,4 @@
+// Modified by Kraken contributors on 2026-12-20 to leave Sony's keys to the player and for Kraken's name.
 #include "utils.h"
 #include "aes.h"
 #include "key_vault.h"

@@ -1,3 +1,4 @@
+// Modified by Kraken contributors on 2026-12-20 for Kraken's name.
 #include "stdafx.h"
 #include "emu_settings_type.h"
 #include "Emu/system_config.h"

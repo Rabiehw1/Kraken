@@ -1,3 +1,4 @@
+// Modified by Kraken contributors on 2026-12-20 for Kraken's name.
 #include "stdafx.h"
 #include "system_config_types.h"
 
@@ -642,8 +643,8 @@ void fmt_class_string<thread_scheduler_mode>::format(std::string& out, u64 arg)
 	{
 		switch (value)
 		{
-		case thread_scheduler_mode::old: return "Kraken Scheduler";
-		case thread_scheduler_mode::alt: return "Kraken Alternative Scheduler";
+		case thread_scheduler_mode::old: return "RPCS3 Scheduler"; // config.yml values: RPCS3's names
+		case thread_scheduler_mode::alt: return "RPCS3 Alternative Scheduler";
 		case thread_scheduler_mode::os: return "Operating System";
 		}
 

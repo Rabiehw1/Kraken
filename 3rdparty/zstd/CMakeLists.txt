@@ -1,3 +1,4 @@
+# Modified by Kraken contributors on 2026-12-20 for Kraken's name.
 if(USE_SYSTEM_ZSTD)
   message(STATUS "Kraken: using shared zstd")
   pkg_check_modules(zstd REQUIRED IMPORTED_TARGET libzstd)

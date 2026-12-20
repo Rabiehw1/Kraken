@@ -1,3 +1,4 @@
+// Modified by Kraken contributors on 2026-12-20 for Arcadia and for Kraken's name.
 #include "File.h"
 #include "mutex.h"
 #include "StrFmt.h"
@@ -2634,6 +2635,28 @@ const std::string& fs::get_resources_dir()
 }
 #endif
 
+namespace
+{
+	// Kraken: Arcadia's -config_path and -logs_path (kraken/arcadia_session.cpp)
+	std::string& data_dir_override()
+	{
+		static std::string s_dir;
+		return s_dir;
+	}
+
+	std::string& log_dir_override()
+	{
+		static std::string s_dir;
+		return s_dir;
+	}
+}
+
+void fs::set_folder_overrides(const std::string& data_dir, const std::string& log_dir)
+{
+	data_dir_override() = data_dir;
+	log_dir_override() = log_dir;
+}
+
 const std::string& fs::get_config_dir([[maybe_unused]] bool get_config_subdirectory)
 {
 #ifdef ANDROID
@@ -2643,6 +2666,11 @@ const std::string& fs::get_config_dir([[maybe_unused]] bool get_config_subdirect
 	static const std::string s_dir = []
 	{
 		std::string dir;
+
+		if (!data_dir_override().empty())
+		{
+			return data_dir_override();
+		}
 
 		// Check if a portable directory exists.
 		std::string portable_dir = get_executable_dir() + "/portable/";
@@ -2744,6 +2772,11 @@ const std::string& fs::get_cache_dir()
 #ifdef _WIN32
 		dir = get_config_dir();
 #else
+		if (!data_dir_override().empty())
+		{
+			return data_dir_override() + "cache/";
+		}
+
 
 #ifdef __APPLE__
 		if (const char* home = ::getenv("HOME"))
@@ -2776,6 +2809,11 @@ const std::string& fs::get_cache_dir()
 
 const std::string& fs::get_log_dir()
 {
+	if (!log_dir_override().empty())
+	{
+		return log_dir_override();
+	}
+
 #ifdef _WIN32
 	static const std::string s_dir = fs::get_config_dir() + "log/";
 	return s_dir;

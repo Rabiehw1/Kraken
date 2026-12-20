@@ -1,8 +1,9 @@
+# Modified by Kraken contributors on 2026-12-20 for Kraken's name.
 [Desktop Entry]
 Type=Application
 Name=Kraken
 GenericName=PlayStation 3 Emulator
-Comment=An open-source PlayStation 3 emulator/debugger written in C++.
+Comment=A PlayStation 3 emulator for Arcadia, based on RPCS3.
 Icon=kraken
 TryExec=kraken
 Exec=kraken %f

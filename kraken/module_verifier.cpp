@@ -1,3 +1,4 @@
+// Modified by Kraken contributors on 2026-12-20 for Arcadia and for Kraken's name.
 #include "stdafx.h"
 #include "module_verifier.hpp"
 
@@ -26,15 +27,27 @@ void WIN32_module_verifier::run_module_verification()
 		std::wstring_view name;
 		std::string_view package_name;
 		std::string_view dl_link;
+		bool shipped_with_kraken = false;
 	};
 
+	// Kraken: release packages carry the Visual C++ runtime next to kraken.exe, copied from the
+	// same Visual Studio that built it, so those copies are accepted. Copies anywhere else
+	// (another program's folder on the PATH, for example) are still refused.
 	const std::vector<module_info_t> special_module_infos = {
 		{ L"vulkan-1.dll", "Vulkan Runtime", "https://sdk.lunarg.com/sdk/download/latest/windows/vulkan-runtime.exe" },
-		{ L"msvcp140.dll", "Microsoft Visual C++ 2015-2022 Redistributable", "https://aka.ms/vs/17/release/VC_redist.x64.exe" },
-		{ L"vcruntime140.dll", "Microsoft Visual C++ 2015-2022 Redistributable", "https://aka.ms/vs/17/release/VC_redist.x64.exe" },
-		{ L"msvcp140_1.dll", "Microsoft Visual C++ 2015-2022 Redistributable", "https://aka.ms/vs/17/release/VC_redist.x64.exe" },
-		{ L"vcruntime140_1.dll", "Microsoft Visual C++ 2015-2022 Redistributable", "https://aka.ms/vs/17/release/VC_redist.x64.exe" }
+		{ L"msvcp140.dll", "Microsoft Visual C++ 2015-2022 Redistributable", "https://aka.ms/vs/17/release/VC_redist.x64.exe", true },
+		{ L"vcruntime140.dll", "Microsoft Visual C++ 2015-2022 Redistributable", "https://aka.ms/vs/17/release/VC_redist.x64.exe", true },
+		{ L"msvcp140_1.dll", "Microsoft Visual C++ 2015-2022 Redistributable", "https://aka.ms/vs/17/release/VC_redist.x64.exe", true },
+		{ L"vcruntime140_1.dll", "Microsoft Visual C++ 2015-2022 Redistributable", "https://aka.ms/vs/17/release/VC_redist.x64.exe", true }
 	};
+
+	WCHAR exe_path[MAX_PATH]{};
+	std::wstring exe_dir;
+	if (const DWORD exe_len = GetModuleFileName(NULL, exe_path, MAX_PATH); exe_len && exe_len < MAX_PATH)
+	{
+		exe_dir.assign(exe_path, exe_len);
+		exe_dir.resize(exe_dir.find_last_of(L"\\/") + 1);
+	}
 
 	WCHAR windir[MAX_PATH];
 	if (!GetWindowsDirectory(windir, MAX_PATH))
@@ -55,6 +68,17 @@ void WIN32_module_verifier::run_module_verification()
 		if (!len)
 		{
 			continue;
+		}
+
+		if (module.shipped_with_kraken && !exe_dir.empty())
+		{
+			const std::wstring_view module_path(wpath, len);
+			const usz slash = module_path.find_last_of(L"\\/");
+			if (slash != umax && slash + 1 == exe_dir.size() &&
+				::CompareStringOrdinal(module_path.data(), static_cast<int>(slash + 1), exe_dir.data(), static_cast<int>(exe_dir.size()), TRUE) == CSTR_EQUAL)
+			{
+				continue;
+			}
 		}
 
 		if (::StrStrI(wpath, windir) != wpath)

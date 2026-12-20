@@ -1,3 +1,4 @@
+// Modified by Kraken contributors on 2026-12-20 for Kraken's name.
 // Proprocessed version of ffx_a.h from FSR package
 // For original source, see 3rdParty/GPUOpen/Include/ffx_fsr1.h
 // Modifications are required to meet MSVC's strict limitations on string length. No single string literal (concatenated or otherwise) can exceed 64K

@@ -1,3 +1,4 @@
+// Modified by Kraken contributors on 2026-12-20 for Kraken's name.
 #include "util/types.hpp"
 #include "util/sysinfo.hpp"
 #include "JIT.h"

@@ -1,3 +1,4 @@
+// Modified by Kraken contributors on 2026-12-20 for Kraken's name.
 #include "stdafx.h"
 #include "Emu/Cell/lv2/sys_memory.h"
 #include "Emu/Cell/timers.hpp"

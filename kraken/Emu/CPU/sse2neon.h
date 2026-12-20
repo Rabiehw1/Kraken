@@ -1,3 +1,4 @@
+// Modified by Kraken contributors on 2026-12-20 for Kraken's name.
 #ifndef SSE2NEON_H
 #define SSE2NEON_H
 

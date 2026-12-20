@@ -1,3 +1,4 @@
+// Modified by Kraken contributors on 2026-12-20 for Kraken's name.
 // objdump injection utility for Linux perf tools.
 // Profiling JIT generated code is always problematic.
 // On Linux, perf annotation tools do not automatically

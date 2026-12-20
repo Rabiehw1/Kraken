@@ -1,3 +1,4 @@
+// Modified by Kraken contributors on 2026-12-20 for Kraken's name.
 #include "stdafx.h"
 #include "Emu/NP/cmrc2_products.h"
 #include "Emu/NP/cmrc2_util.h"

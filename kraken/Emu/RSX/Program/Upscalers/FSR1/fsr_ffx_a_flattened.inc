@@ -1,3 +1,4 @@
+// Modified by Kraken contributors on 2026-12-20 for Kraken's name.
 R"--Kraken--(
 #define A_2PI 6.28318530718
 #if defined(A_GLSL) && defined(A_GPU)

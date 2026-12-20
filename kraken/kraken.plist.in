@@ -1,4 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
+<!-- Modified by Kraken contributors on 2026-12-20 for Kraken's name. -->
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
 <dict>
@@ -11,7 +12,7 @@
 	<key>CFBundleIconFile</key>
 	<string>kraken.icns</string>
 	<key>CFBundleIdentifier</key>
-	<string>net.kraken.kraken</string>
+	<string>io.github.rabiehw1.kraken</string>
 	<key>CFBundleName</key>
 	<string>Kraken</string>
 	<key>CFBundlePackageType</key>

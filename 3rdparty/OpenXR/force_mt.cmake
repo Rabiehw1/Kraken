@@ -1,3 +1,4 @@
+# Modified by Kraken contributors on 2026-12-20 for Kraken's name.
 # The OpenXR loader overrides the runtime library itself, so we have to set it again afterwards.
 # It has to match Kraken: static in Release (MultiThreaded) and dynamic in Debug (MultiThreadedDebugDLL), see OpenXR.vcxproj.
 cmake_language(DEFER CALL

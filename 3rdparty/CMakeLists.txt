@@ -1,3 +1,4 @@
+# Modified by Kraken contributors on 2026-12-20 for Kraken's name.
 find_package(PkgConfig)
 include(ExternalProject)
 include(CMakeDependentOption)

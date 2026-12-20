@@ -1,3 +1,4 @@
+# Modified by Kraken contributors on 2026-12-20 for Kraken's name.
 # hidapi
 if(USE_SYSTEM_HIDAPI)
 	message(STATUS "Kraken: using shared hidapi")

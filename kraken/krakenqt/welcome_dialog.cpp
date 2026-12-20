@@ -1,3 +1,4 @@
+// Modified by Kraken contributors on 2026-12-20 to turn services off by default and for Kraken's name.
 #include "welcome_dialog.h"
 #include "ui_welcome_dialog.h"
 
@@ -28,22 +29,21 @@ welcome_dialog::welcome_dialog(std::shared_ptr<gui_settings> gui_settings, bool 
 	ui->icon_label->load(QStringLiteral(":/kraken.svg"));
 
 	ui->label_desc->setText(gui::utils::make_paragraph(tr(
-		"Kraken is an open-source Sony PlayStation 3 emulator and debugger.\n"
-		"It is written in C++ for Windows, Linux, FreeBSD and MacOS funded with %0.\n"
-		"Our developers and contributors are always working hard to ensure this project is the best that it can be.\n"
-		"There are still plenty of implementations to make and optimizations to do.")
+		"Kraken is an open-source PlayStation 3 emulator for Arcadia.\n"
+		"It is based on %0, the open-source PlayStation 3 emulator written by the RPCS3 team and funded with %1.\n"
+		"Kraken ships no Sony firmware or keys.")
+		.arg(gui::utils::make_link(tr("RPCS3"), "https://rpcs3.net"))
 		.arg(gui::utils::make_link(tr("Patreon"), "https://rpcs3.net/patreon"))));
 
 	ui->label_info->setText(gui::utils::make_paragraph(tr(
-		"To get started, you must first install the %0.\n"
-		"Please refer to the %1 guide found on the official website for further information.\n"
-		"If you have any further questions, please refer to the %2.\n"
-		"Otherwise, further discussion and support can be found on the %3 or on our %4 server.")
+		"To get started, put your %0 file next to Kraken and install the %1 you downloaded from Sony.\n"
+		"RPCS3's %2 guide and %3 explain how to dump your own games and install the firmware.\n"
+		"Please report problems with Kraken on %4, not to the RPCS3 team.")
+		.arg(gui::utils::make_bold(tr("keys.txt")))
 		.arg(gui::utils::make_bold(tr("PlayStation 3 firmware")))
 		.arg(gui::utils::make_link(tr("Quickstart"), "https://rpcs3.net/quickstart"))
 		.arg(gui::utils::make_link(tr("FAQ"), "https://rpcs3.net/faq"))
-		.arg(gui::utils::make_link(tr("Forums"), "https://forums.rpcs3.net"))
-		.arg(gui::utils::make_link(tr("Discord"), "https://discord.gg/rpcs3"))));
+		.arg(gui::utils::make_link(tr("Kraken's GitHub page"), "https://github.com/Rabiehw1/Kraken/issues"))));
 
 #ifdef __APPLE__
 	ui->create_applications_menu_shortcut->setText(tr("&Create Launchpad shortcut"));

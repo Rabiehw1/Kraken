@@ -1,9 +1,11 @@
+// Modified by Kraken contributors on 2026-12-20 for Arcadia and for Kraken's name.
 #include "stdafx.h"
 #include "gui_application.h"
 
 #include "qt_utils.h"
 #include "permissions.h"
 #include "welcome_dialog.h"
+#include "arcadia_session.h"
 #include "main_window.h"
 #include "emu_settings.h"
 #include "gui_settings.h"
@@ -212,7 +214,8 @@ int gui_application::exec()
 			msg->open();
 		});
 	}
-	if (m_gui_settings->GetValue(gui::ib_show_welcome).toBool())
+	// Kraken: a game started from Arcadia goes straight in; the welcome page waits for the desktop window
+	if (m_gui_settings->GetValue(gui::ib_show_welcome).toBool() && !arcadia::started_by_arcadia())
 	{
 		steps->push_back([this]()
 		{
@@ -396,7 +399,7 @@ void gui_application::SwitchTranslator(const QString& language_code)
 		gui_log.error("Qt translation dir '%s' does not exist", lang_path);
 	}
 
-	const QString file_path = lang_path + QStringLiteral("kraken_%1.qm").arg(language_code);
+	const QString file_path = lang_path + QStringLiteral("rpcs3_%1.qm").arg(language_code); // Kraken: RPCS3's translation files
 	if (QFileInfo(file_path).isFile())
 	{
 		// load the new translator
@@ -468,12 +471,12 @@ QStringList gui_application::GetAvailableLanguageCodes()
 	if (QFileInfo(language_path).isDir())
 	{
 		const QDir dir(language_path);
-		const QStringList filenames = dir.entryList(QStringList("kraken_*.qm"));
+		const QStringList filenames = dir.entryList(QStringList("rpcs3_*.qm")); // Kraken: RPCS3's translation files
 
 		for (const QString& filename : filenames)
 		{
-			QString language_code = filename;                        // "kraken_en.qm"
-			language_code.truncate(language_code.lastIndexOf('.'));  // "kraken_en"
+			QString language_code = filename;                        // "rpcs3_en.qm"
+			language_code.truncate(language_code.lastIndexOf('.'));  // "rpcs3_en"
 			language_code.remove(0, language_code.indexOf('_') + 1); // "en"
 
 			if (language_codes.contains(language_code))

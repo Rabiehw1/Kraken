@@ -1,3 +1,4 @@
+// Modified by Kraken contributors on 2026-12-20 to leave out byte patterns taken from Sony's libraries.
 #include "stdafx.h"
 #include "StaticHLE.h"
 #include "Emu/Cell/PPUModule.h"

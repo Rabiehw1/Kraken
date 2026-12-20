@@ -1,3 +1,4 @@
+// Modified by Kraken contributors on 2026-12-20 to turn services off by default and for Kraken's name.
 #ifdef WITH_DISCORD_RPC
 #include "_discord_utils.h"
 #include "discord_rpc.h"
@@ -24,7 +25,7 @@ namespace discord
 		discordPresence.details = details.c_str();
 		discordPresence.state = state.c_str();
 		discordPresence.largeImageKey = "kraken_logo";
-		discordPresence.largeImageText = "Kraken is the world's first PlayStation 3 emulator.";
+		discordPresence.largeImageText = "Kraken, a PlayStation 3 emulator based on RPCS3";
 
 		if (reset_timer)
 		{

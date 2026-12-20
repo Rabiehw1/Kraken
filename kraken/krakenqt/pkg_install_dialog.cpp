@@ -1,3 +1,4 @@
+// Modified by Kraken contributors on 2026-12-20 for Kraken's name.
 #include "pkg_install_dialog.h"
 #include "game_compatibility.h"
 #include "numbered_widget_item.h"

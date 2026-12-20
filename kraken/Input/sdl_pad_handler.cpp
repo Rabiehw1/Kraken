@@ -1,3 +1,4 @@
+// Modified by Kraken contributors on 2026-12-20 for Kraken's name.
 #ifdef HAVE_SDL3
 
 #include "stdafx.h"

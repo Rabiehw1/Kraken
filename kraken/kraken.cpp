@@ -1,3 +1,4 @@
+// Modified by Kraken contributors on 2026-12-20 to leave Sony's keys to the player, for Arcadia and for Kraken's name.
 // Qt6 frontend implementation for kraken. Known to work on Windows, Linux, Mac
 // by Sacha Refshauge, Megamouse and flash-fire
 
@@ -69,6 +70,8 @@ DYNAMIC_IMPORT("ntdll.dll", NtSetTimerResolution, NTSTATUS(ULONG DesiredResoluti
 #include "Utilities/StrUtil.h"
 #include "util/media_utils.h"
 #include "kraken_version.h"
+#include "kraken_release.h"
+#include "arcadia_session.h"
 #include "Emu/System.h"
 #include "Emu/system_config.h"
 #include "Emu/system_utils.hpp"
@@ -176,6 +179,9 @@ std::set<std::string> get_one_drive_paths()
 
 	if (!s_is_error_launch)
 	{
+		// Arcadia shows this under the console without opening the log
+		arcadia::session_failed(_text);
+
 		buf = std::string(_text);
 
 		// Check if thread id is in string
@@ -610,7 +616,7 @@ int run_kraken(int argc, char** argv)
 	}
 
 	const std::string lock_name = fs::get_cache_dir() + "Kraken.buf";
-	const std::string log_name = fs::get_log_dir() + "Kraken.log";
+	const std::string log_name = fs::get_log_dir() + "kraken.log";
 
 	static fs::file instance_lock;
 
@@ -669,6 +675,13 @@ int run_kraken(int argc, char** argv)
 		if (!fs::statfs(fs::get_cache_dir(), stats) || stats.avail_free < 128 * 1024 * 1024)
 		{
 			std::fprintf(stderr, "Not enough free space for logs (%f KB)", stats.avail_free / 1000000.);
+		}
+
+		// Keep the previous run's log as kraken.prev.log, as Arcadia's emulators do
+		fs::create_path(fs::get_log_dir());
+		if (fs::is_file(log_name))
+		{
+			fs::rename(log_name, fs::get_log_dir() + "kraken.prev.log", true);
 		}
 
 		// Limit log size to ~25% of free space
@@ -805,7 +818,7 @@ int run_kraken(int argc, char** argv)
 	const bool use_cli_style = find_arg(arg_style, qt_argv) != -1 || find_arg(arg_stylesheet, qt_argv) != -1;
 
 	QScopedPointer<QCoreApplication> app(create_application(qt_argv));
-	app->setApplicationVersion(QString::fromStdString(kraken::get_version().to_string()));
+	app->setApplicationVersion(QStringLiteral(KRAKEN_RELEASE_VERSION));
 	app->setApplicationName("Kraken");
 	app->setOrganizationName("Kraken");
 
@@ -846,7 +859,7 @@ int run_kraken(int argc, char** argv)
 	parser.addOption(last_savestate_option);
 	const QCommandLineOption rsx_capture_option(arg_rsx_capture, "Path for directly loading an rsx capture.", "path", "");
 	parser.addOption(rsx_capture_option);
-	parser.addOption(QCommandLineOption(arg_q_debug, "Log qDebug to Kraken.log."));
+	parser.addOption(QCommandLineOption(arg_q_debug, "Log qDebug to kraken.log."));
 	parser.addOption(QCommandLineOption(arg_error, "For internal usage."));
 	parser.addOption(QCommandLineOption(arg_updating, "For internal usage."));
 	parser.addOption(QCommandLineOption(arg_timer, "Enable high resolution timer for better performance (windows)", "enabled", "1"));

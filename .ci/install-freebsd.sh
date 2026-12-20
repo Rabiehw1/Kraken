@@ -1,4 +1,5 @@
 #!/usr/bin/env -S su -m root -ex
+# Modified by Kraken contributors on 2026-12-20 for Kraken's name.
 # NOTE: this script is run under root permissions
 # shellcheck shell=sh disable=SC2096
 

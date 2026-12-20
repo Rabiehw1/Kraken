@@ -1,3 +1,4 @@
+// Modified by Kraken contributors on 2026-12-20 for Kraken's name.
 #include "display_sleep_control.h"
 
 #ifdef _WIN32

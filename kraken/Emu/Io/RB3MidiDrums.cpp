@@ -1,3 +1,4 @@
+// Modified by Kraken contributors on 2026-12-20 for Kraken's name.
 // Rock Band 3 MIDI Pro Adapter Emulator (drums Mode)
 
 #include "stdafx.h"

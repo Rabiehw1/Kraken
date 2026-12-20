@@ -1,3 +1,4 @@
+# Modified by Kraken contributors on 2026-12-20 for Arcadia and for Kraken's name.
 set(KRAKEN_GIT_VERSION "local_build")
 set(KRAKEN_GIT_BRANCH "local_build")
 set(KRAKEN_GIT_FULL_BRANCH "local_build")
@@ -39,8 +40,8 @@ function(gen_git_version kraken_src_dir)
 	set(GIT_VERSION_UPDATE "1")
 
 	# These environment variables are defined by CI
-	# BUILD_REPOSITORY_NAME will look like "Kraken/kraken"
-	# BUILD_SOURCEBRANCHNAME will look like "master"
+	# BUILD_REPOSITORY_NAME will look like "Rabiehw1/Kraken"
+	# BUILD_SOURCEBRANCHNAME will look like "main"
 	if (DEFINED ENV{BUILD_REPOSITORY_NAME} AND NOT "$ENV{BUILD_REPOSITORY_NAME}" STREQUAL "")
 		set(KRAKEN_GIT_FULL_BRANCH "$ENV{BUILD_REPOSITORY_NAME}/$ENV{BUILD_SOURCEBRANCHNAME}")
 	endif()

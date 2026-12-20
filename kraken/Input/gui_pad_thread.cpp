@@ -1,3 +1,4 @@
+// Modified by Kraken contributors on 2026-12-20 for Kraken's name.
 #include "stdafx.h"
 #include "gui_pad_thread.h"
 #include "ds3_pad_handler.h"

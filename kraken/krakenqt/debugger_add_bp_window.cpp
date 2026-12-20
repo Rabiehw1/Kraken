@@ -1,3 +1,4 @@
+// Modified by Kraken contributors on 2026-12-20 for Kraken's name.
 #include "debugger_add_bp_window.h"
 #include "Utilities/StrFmt.h"
 #include "Utilities/StrUtil.h"

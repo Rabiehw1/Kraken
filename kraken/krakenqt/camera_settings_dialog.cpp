@@ -1,3 +1,4 @@
+// Modified by Kraken contributors on 2026-12-20 for Kraken's name.
 #include "stdafx.h"
 #include "camera_settings_dialog.h"
 #include "ui_camera_settings_dialog.h"

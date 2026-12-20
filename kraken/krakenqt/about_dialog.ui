@@ -1,4 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
+<!-- Modified by Kraken contributors on 2026-12-20 for Kraken's name. -->
 <ui version="4.0">
  <class>about_dialog</class>
  <widget class="QDialog" name="about_dialog">
@@ -224,7 +225,7 @@
             </font>
            </property>
            <property name="text">
-            <string>Developers:</string>
+            <string>RPCS3 developers:</string>
            </property>
           </widget>
          </item>
@@ -259,7 +260,7 @@
             </font>
            </property>
            <property name="text">
-            <string>Contributors:</string>
+            <string>RPCS3 contributors:</string>
            </property>
           </widget>
          </item>
@@ -291,7 +292,7 @@
             </font>
            </property>
            <property name="text">
-            <string>Supporters:</string>
+            <string>RPCS3 supporters:</string>
            </property>
           </widget>
          </item>

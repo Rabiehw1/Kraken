@@ -1,3 +1,4 @@
+// Modified by Kraken contributors on 2026-12-20 for Arcadia and for Kraken's name.
 #pragma once // No BOM and only basic ASCII in this header, or a neko will die
 
 #include "util/serialization.hpp"
@@ -657,6 +658,10 @@ namespace fs
 
 	// Get configuration directory. Set get_config_subdirectory to true to get the nested config dir on windows.
 	const std::string& get_config_dir(bool get_config_subdirectory = false);
+
+	// Kraken: folders given on the command line (Arcadia's -config_path and -logs_path).
+	// Call before anything asks for a folder. Empty strings keep the defaults.
+	void set_folder_overrides(const std::string& data_dir, const std::string& log_dir);
 
 	// Get common cache directory
 	const std::string& get_cache_dir();

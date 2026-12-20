@@ -1,3 +1,4 @@
+// Modified by Kraken contributors on 2026-12-20 to turn services off by default and for Kraken's name.
 #pragma once
 
 #include "settings.h"
@@ -280,9 +281,9 @@ namespace gui
 	const gui_save m_showDebugTab      = gui_save(meta, "showDebugTab",      false);
 	const gui_save m_attachCommandLine = gui_save(meta, "attachCommandLine", false);
 	const gui_save m_enableUIColors    = gui_save(meta, "enableUIColors",    false);
-	const gui_save m_richPresence      = gui_save(meta, "useRichPresence",   true);
+	const gui_save m_richPresence      = gui_save(meta, "useRichPresence",   false); // Kraken: services off by default
 	const gui_save m_discordState      = gui_save(meta, "discordState",      "");
-	const gui_save m_check_upd_start   = gui_save(meta, "checkUpdateStart",  update_on);
+	const gui_save m_check_upd_start   = gui_save(meta, "checkUpdateStart",  update_off); // Kraken: no RPCS3 updater
 
 	const gui_save gs_disableMouse      = gui_save(gs_frame, "disableMouse",          true);
 	const gui_save gs_disableKbHotkeys  = gui_save(gs_frame, "disableKbHotkeys",      false);

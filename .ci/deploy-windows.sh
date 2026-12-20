@@ -1,4 +1,5 @@
 #!/bin/sh -ex
+# Modified by Kraken contributors on 2026-12-20 for Kraken's name.
 
 # First let's print some info about our caches
 "$(cygpath -u "$CCACHE_BIN_DIR")"/ccache.exe --show-stats -v
@@ -20,10 +21,10 @@ curl -fsSL 'https://api.rpcs3.net/config/?api=v1' | iconv -t UTF-8 1> ./bin/GuiC
 mkdir -p ./bin/qt6/translations
 ZIP_URL=$(curl -fsSL --retry 3 --retry-delay 60 "https://api.github.com/repos/RPCS3/rpcs3_translations/releases/latest" \
   | grep "browser_download_url" \
-  | grep "Kraken-languages.zip" \
+  | grep "RPCS3-languages.zip" \
   | cut -d '"' -f 4)
 if [ -z "$ZIP_URL" ]; then
-  echo "Failed to find Kraken-languages.zip in the latest release. Continuing without translations."
+  echo "Failed to find RPCS3-languages.zip in the latest release. Continuing without translations."
 else
   echo "Downloading translations from: $ZIP_URL"
   curl -fsSL --retry 3 --retry-delay 60 -o translations.zip "$ZIP_URL" || {

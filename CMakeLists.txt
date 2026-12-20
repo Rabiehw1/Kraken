@@ -1,3 +1,4 @@
+# Modified by Kraken contributors on 2026-12-20 for Kraken's name.
 cmake_minimum_required(VERSION 3.28)
 
 find_program(CCACHE_PATH ccache HINTS ENV PATH)

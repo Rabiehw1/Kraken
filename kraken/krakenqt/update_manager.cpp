@@ -1,3 +1,4 @@
+// Modified by Kraken contributors on 2026-12-20 for Kraken's name.
 #include "update_manager.h"
 #include "progress_dialog.h"
 #include "localized.h"

@@ -1,3 +1,4 @@
+// Kraken contributors, 2026. GPL-2.0-only, like the rest of Kraken (LICENSE).
 #include "player_keys.h"
 #include "key_vault.h"
 #include "utils.h"

@@ -1,4 +1,5 @@
 #!/bin/sh -ex
+# Modified by Kraken contributors on 2026-12-20 for Kraken's name.
 # Gather explicit version number and number of commits
 COMM_TAG=$(awk '/version{.*}/ { printf("%d.%d.%d", $5, $6, $7) }' kraken/kraken_version.cpp)
 COMM_COUNT=$(git rev-list --count HEAD)

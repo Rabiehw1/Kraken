@@ -1,3 +1,4 @@
+// Modified by Kraken contributors on 2026-12-20 for Kraken's name.
 #include "vfs_dialog.h"
 #include "vfs_dialog_tab.h"
 #include "vfs_dialog_usb_tab.h"

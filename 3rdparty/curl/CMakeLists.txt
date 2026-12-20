@@ -1,3 +1,4 @@
+# Modified by Kraken contributors on 2026-12-20 for Kraken's name.
 # CURL
 
 if(USE_SYSTEM_CURL)

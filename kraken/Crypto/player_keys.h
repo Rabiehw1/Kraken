@@ -1,3 +1,4 @@
+// Kraken contributors, 2026. GPL-2.0-only, like the rest of Kraken (LICENSE).
 #pragma once
 
 // Kraken carries none of Sony's keys. A player who owns a PlayStation 3 can

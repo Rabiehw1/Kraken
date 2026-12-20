@@ -1,3 +1,4 @@
+// Modified by Kraken contributors on 2026-12-20 for Kraken's name.
 #include "stdafx.h"
 #include "Emu/IdManager.h"
 #include "Emu/Cell/PPUModule.h"
@@ -51,7 +52,8 @@ void WaitForSPUsToEmptySNRs(ppu_thread& ppu, u32 spu_id, u32 snr_mask)
 	}
 }
 
-DECLARE(ppu_module_manager::hle_patches)("KRAKEN_HLE_LIBRARY", []()
+// Kraken: keeps RPCS3's module name, which the community patch files (jumpf) refer to
+DECLARE(ppu_module_manager::hle_patches)("RPCS3_HLE_LIBRARY", []()
 {
-	REG_FUNC(KRAKEN_HLE_LIBRARY, WaitForSPUsToEmptySNRs);
+	REG_FUNC(RPCS3_HLE_LIBRARY, WaitForSPUsToEmptySNRs);
 });

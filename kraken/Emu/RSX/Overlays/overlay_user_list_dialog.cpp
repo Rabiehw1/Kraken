@@ -1,3 +1,4 @@
+// Modified by Kraken contributors on 2026-12-20 for Kraken's name.
 #include "stdafx.h"
 #include "overlay_manager.h"
 #include "overlay_user_list_dialog.h"

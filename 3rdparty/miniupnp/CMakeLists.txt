@@ -1,3 +1,4 @@
+# Modified by Kraken contributors on 2026-12-20 for Kraken's name.
 if(USE_SYSTEM_MINIUPNPC)
   message(STATUS "Kraken: using shared MiniUPnPc")
   pkg_check_modules(MiniUPnPc REQUIRED IMPORTED_TARGET miniupnpc>=2.3.3)

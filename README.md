@@ -1,42 +1,95 @@
-Kraken
-=====
+<p align="center">
+    <img height="192px" src="kraken/kraken.svg" />
+</p>
 
-[![GitHub Actions](https://img.shields.io/github/actions/workflow/status/RPCS3/rpcs3/rpcs3.yml?branch=master&logo=github&label=Actions)](https://github.com/RPCS3/rpcs3/actions/workflows/rpcs3.yml)
-[![Kraken Discord Server](https://img.shields.io/discord/272035812277878785?color=5865F2&label=RPCS3%20Discord&logo=discord&logoColor=white)](https://discord.gg/rpcs3)
+<h1 align="center">Kraken - PlayStation 3 Emulator</h1>
 
-The world's first free and open-source PlayStation 3 emulator/debugger, written in C++ for Windows, Linux, macOS and FreeBSD.
+Kraken is a PlayStation 3 emulator for Windows and the PlayStation 3 emulator of
+[Arcadia](https://github.com/Rabiehw1/Arcadia). It started from a clean copy of
+[RPCS3](https://github.com/RPCS3/rpcs3) at commit `291ceaf049` (20 December 2026), without
+RPCS3's history, and is maintained independently from there. Almost all of its code is the
+work of the RPCS3 team and contributors. Please report problems with Kraken
+[here](https://github.com/Rabiehw1/Kraken/issues), not to the RPCS3 team.
 
-You can find some basic information on our [**website**](https://rpcs3.net/). Game info is being populated on the [**Wiki**](https://wiki.rpcs3.net/).
-For discussion about this emulator, PS3 emulation, and game compatibility reports, please visit our [**forums**](https://forums.rpcs3.net) and our [**Discord server**](https://discord.gg/RPCS3).
+The name follows the console's Cell processor: one main core reaching out with many arms (the
+SPEs) at once.
 
-[**Support the Lead Developers on Patreon**](https://rpcs3.net/patreon)
+## Download
 
-## Contributing
+Every push to `main` builds a release: [Latest](https://github.com/Rabiehw1/Kraken/releases/latest)
+◦ [All](https://github.com/Rabiehw1/Kraken/releases). Unzip `kraken-<version>-windows-x86_64.zip`
+anywhere and run `kraken.exe`. Arcadia installs and updates Kraken by itself.
 
-If you want to help the project but do not code, the best way to help out is to test games and make bug reports. See:
-* [Quickstart](https://rpcs3.net/quickstart)
+Needs 64-bit Windows 10 or 11, a graphics card with Vulkan and a recent CPU (RPCS3's
+[quickstart guide](https://rpcs3.net/quickstart) lists the requirements).
 
-If you want to contribute as a developer, please take a look at the following pages:
+## Firmware, keys and games
 
-* [Coding Style](https://github.com/RPCS3/rpcs3/wiki/Coding-Style)
-* [Developer Information](https://github.com/RPCS3/rpcs3/wiki/Developer-Information)
+Kraken contains no Sony firmware, system software or keys. It needs all three from the player:
 
-**Before opening a pull request, please read our [contribution guidelines](.github/CONTRIBUTING.md).** In short:
+- **Firmware:** download the PlayStation 3 system software from
+  [Sony](https://www.playstation.com/en-us/support/hardware/ps3/system-software/) and install it
+  with *File → Install Firmware*.
+- **Keys:** installing the firmware, starting it, installing `.pkg` files and running encrypted
+  games all need Sony's keys. Put your own in `keys.txt`, in Kraken's data folder or next to
+  `kraken.exe`:
 
-* Discuss new ideas with the developers first, either in the **#development** channel on [Discord](https://discord.gg/RPCS3) or by opening a GitHub issue.
-* Pull requests from first-time contributors must link an issue that a maintainer has assigned to them (`Fixes #<issue number>` in the description). Pull requests without one are closed automatically.
-* Test your changes before submitting them. AI-assisted contributions must be disclosed, and you must fully understand and own any code you submit. See the [AI use policy](.github/CONTRIBUTING.md#ai-use).
+  ```
+  # Comments start with '#' or ';'. Names are case-insensitive.
+  pkg_aes_key = <32 hex digits>
+  self = app 0x0 0x0 0x0004 0x11 <erk: 64 hex> <riv: 32 hex> <pub: 80 hex> <priv: 42 hex>
+  ```
 
-## Building
-
-See [BUILDING.md](BUILDING.md) for more information about how to setup an environment to build Kraken.
+  Named keys: `pup_key`, `scepkg_erk`, `scepkg_riv`, `pkg_aes_key`, `pkg_aes_key2`,
+  `pkg_aes_key_idu`, `np_klic_free`, `np_klic_key`, `np_omac_key_2`, `np_omac_key_3`,
+  `np_rif_key`, `np_idps`, `rap_key`, `rap_pbox`, `rap_e1`, `rap_e2`, `sdat_key`, `edat_key_0`,
+  `edat_hash_0`, `edat_key_1`, `edat_hash_1`, `edat_iv`, and the PSP/PS1/Vita and `sc_*` keys in
+  [`kraken/Crypto/key_vault.h`](kraken/Crypto/key_vault.h). A `self` line is one SELF key set:
+  type (`lv0`, `lv1`, `lv2`, `app`, `iso`, `ldr`, `unk7` or `npdrm`), first and last firmware
+  version, revision, curve, then the four keys. When a key is missing, the log names it and the
+  file Kraken read; key values are never written to the log.
+- **Games:** dump your own discs and digital games ([how](https://rpcs3.net/quickstart)). Kraken
+  runs disc folders (`PS3_GAME`, started from `PS3_DISC.SFB`), `.iso` disc images and installed
+  digital games. Already-decrypted executables need no game keys.
 
 ## Running
 
-Check our friendly [quickstart](https://rpcs3.net/quickstart) guide to make sure your computer meets the minimum system requirements to run Kraken.
+- `kraken.exe <game>` starts a game (a disc folder, `PS3_DISC.SFB`, `.iso` or `EBOOT.BIN`);
+  without one, the game list opens. `--no-gui` starts the game without the game list window, and
+  `--fullscreen` in full screen.
+- Settings, firmware, saves, caches, logs and `keys.txt` are kept next to the executable.
+  `-config_path <folder>` keeps them elsewhere, and `-logs_path <folder>` puts the logs in their own
+  folder; Arcadia passes both. The `KRAKEN_CONFIG_DIR` environment variable still works.
+- The log is `kraken.log`; the previous run's log is kept as `kraken.prev.log`. `last-session.json`
+  next to them says how the last run ended (running, exited or failed, with the reason).
+- `--version` prints `Kraken <version>` and exits.
 
-Don't forget to have your graphics driver up to date and to install the [Visual C++ Redistributable Packages for Visual Studio 2022](https://aka.ms/vs/17/release/VC_redist.x64.exe) if you are a Windows user.
+## Online
 
-## License
+Nothing connects to the internet unless you ask. RPCS3's updater is removed (Kraken updates come
+from its releases, and Arcadia installs them). Discord Rich Presence is off by default. RPCN, the
+compatibility list, game patches and translations download only when you choose to, from RPCS3's
+servers, and are subject to their rules.
 
-Most files are licensed under the terms of GNU GPL-2.0-only License; see LICENSE file for details. Some files may be licensed differently; check appropriate file headers for details.
+## Building
+
+Visual Studio 2026 with the C++ workload, Qt 6.12 (MSVC 2022 build), the Vulkan SDK and RPCS3's
+prebuilt LLVM. The release workflow ([`.github/workflows/release.yml`](.github/workflows/release.yml))
+shows every step; in short:
+
+```
+git submodule update --init --depth=1
+.ci/setup-windows.sh          (downloads Qt, LLVM, the Vulkan SDK and ccache)
+msbuild kraken.sln /p:Configuration=Release /p:Platform=x64
+```
+
+The executable is `bin\kraken.exe`. [BUILDING.md](BUILDING.md) (RPCS3's build guide) covers the
+same steps in more detail.
+
+## Licence and credits
+
+GPL-2.0-only, see [LICENSE](LICENSE). Kraken is RPCS3 with changes: RPCS3 was started in 2011 by
+DH and Hykem, and is developed by the RPCS3 team and contributors, whose copyright notices are kept
+in the source. Files Kraken changes say so with a dated notice. Third-party libraries in `3rdparty`
+keep their own licences. If you would like to support the people who wrote this emulator, support
+[RPCS3](https://rpcs3.net/patreon).

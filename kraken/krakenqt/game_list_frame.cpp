@@ -1,3 +1,4 @@
+// Modified by Kraken contributors on 2026-12-20 for Kraken's name.
 #include "game_list_frame.h"
 #include "game_list_context_menu.h"
 #include "qt_utils.h"

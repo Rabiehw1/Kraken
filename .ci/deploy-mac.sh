@@ -1,4 +1,5 @@
 #!/bin/sh -ex
+# Modified by Kraken contributors on 2026-12-20 for Kraken's name.
 
 # shellcheck disable=SC2086
 cd build || exit 1

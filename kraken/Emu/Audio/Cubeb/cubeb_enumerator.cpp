@@ -1,3 +1,4 @@
+// Modified by Kraken contributors on 2026-12-20 for Kraken's name.
 #include "Emu/Audio/Cubeb/cubeb_enumerator.h"
 #include "util/logs.hpp"
 #include <algorithm>

@@ -1,3 +1,4 @@
+// Modified by Kraken contributors on 2026-12-20 to leave Sony's keys to the player, to turn services off by default and for Kraken's name.
 #include "main_window.h"
 #include "qt_utils.h"
 #include "vfs_dialog.h"
@@ -101,9 +102,9 @@
 #include "raw_mouse_settings_dialog.h"
 #endif
 
-#if defined(__linux__) || defined(__APPLE__) || (defined(_WIN32) && defined(ARCH_X64))
-#define KRAKEN_UPDATE_SUPPORTED
-#endif
+// Kraken: RPCS3's updater would replace Kraken with RPCS3's own builds, so it is off.
+// Kraken updates come from its GitHub releases (and Arcadia installs them).
+// #define KRAKEN_UPDATE_SUPPORTED
 
 LOG_CHANNEL(gui_log, "GUI");
 
@@ -2796,15 +2797,15 @@ void main_window::CreateConnects()
 			return;
 		}
 
-		const std::string archived_path = fs::get_log_dir() + "Kraken.log.gz";
-		const std::string raw_file_path = fs::get_log_dir() + "Kraken.log";
+		const std::string archived_path = fs::get_log_dir() + "kraken.log.gz";
+		const std::string raw_file_path = fs::get_log_dir() + "kraken.log";
 
 		fs::stat_t raw_stat{};
 		fs::stat_t archived_stat{};
 
 		if ((!fs::get_stat(raw_file_path, raw_stat) || raw_stat.is_directory) || (!fs::get_stat(archived_path, archived_stat) || archived_stat.is_directory) || (raw_stat.size == 0 && archived_stat.size == 0))
 		{
-			QMessageBox::warning(this, tr("Failed to locate log"), tr("Failed to locate log files.\nMake sure that Kraken.log and Kraken.log.gz are writable and can be created without permission issues."));
+			QMessageBox::warning(this, tr("Failed to locate log"), tr("Failed to locate log files.\nMake sure that kraken.log and kraken.log.gz are writable and can be created without permission issues."));
 			return;
 		}
 
@@ -3568,6 +3569,7 @@ void main_window::CreateConnects()
 		set_cat_count(ui->showCatOtherAct, tr("Other"));
 	});
 
+	ui->updateAct->setVisible(false);
 	connect(ui->updateAct, &QAction::triggered, this, [this]()
 	{
 #ifdef KRAKEN_UPDATE_SUPPORTED

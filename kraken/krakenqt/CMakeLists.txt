@@ -1,3 +1,4 @@
+# Modified by Kraken contributors on 2026-12-20 for Arcadia and for Kraken's name.
 add_library(kraken_ui STATIC
     about_dialog.cpp
     anaglyph_settings_dialog.cpp
@@ -151,6 +152,7 @@ add_library(kraken_ui STATIC
     ../main_application.cpp
     ../module_verifier.cpp
     ../kraken.cpp
+    ../arcadia_session.cpp
     ../kraken_version.cpp
     ../stdafx.cpp
 

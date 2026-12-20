@@ -1,4 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
+<!-- Modified by Kraken contributors on 2026-12-20 for Kraken's name. -->
 <ui version="4.0">
  <class>main_window</class>
  <widget class="QMainWindow" name="main_window">
@@ -861,7 +862,7 @@
   </action>
   <action name="supportAct">
    <property name="text">
-    <string>Support Us</string>
+    <string>Support RPCS3</string>
    </property>
    <property name="toolTip">
     <string>To ensure continued improvements of Kraken, become a part of our Patreon group!</string>

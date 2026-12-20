@@ -1,3 +1,4 @@
+# Modified by Kraken contributors on 2026-12-20 for Kraken's name.
 if (USE_SYSTEM_ZLIB)
 	message(STATUS "Kraken: Using system ZLIB")
 	find_package(ZLIB QUIET REQUIRED)

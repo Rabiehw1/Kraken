@@ -1,4 +1,5 @@
 @echo off
+rem Modified by Kraken contributors on 2026-12-20 for Arcadia and for Kraken's name.
 
 rem // This program is free software: you can redistribute it and/or modify
 rem // it under the terms of the GNU General Public License as published by
@@ -107,12 +108,12 @@ if defined BUILD_SOURCEBRANCHNAME (
 	)
 
 	rem // These environment variables are defined by CI
-	rem // BUILD_REPOSITORY_NAME will look like "Kraken/kraken"
-	rem // BUILD_SOURCEBRANCHNAME will look like "master"
+	rem // BUILD_REPOSITORY_NAME will look like "Rabiehw1/Kraken"
+	rem // BUILD_SOURCEBRANCHNAME will look like "main"
 	set GIT_FULL_BRANCH=%BUILD_REPOSITORY_NAME%/%BUILD_SOURCEBRANCHNAME%
 	echo GIT_FULL_BRANCH: !GIT_FULL_BRANCH!
 
-	if "!GIT_FULL_BRANCH!"=="Kraken/kraken/master" (
+	if "!GIT_FULL_BRANCH!"=="Rabiehw1/Kraken/main" (
 		rem // Let's assume this is a master release build for now
 		echo Assuming master release build
 

@@ -1,3 +1,4 @@
+// Modified by Kraken contributors on 2026-12-20 for Kraken's name.
 #include "stdafx.h"
 #include "Utilities/ppu_patch.h"
 #include "Utilities/JIT.h"

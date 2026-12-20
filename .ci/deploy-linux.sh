@@ -1,4 +1,5 @@
 #!/bin/sh -ex
+# Modified by Kraken contributors on 2026-12-20 for Kraken's name.
 
 cd build || exit 1
 
@@ -39,10 +40,10 @@ if [ "$DEPLOY_APPIMAGE" = "true" ]; then
     mkdir -p "./AppDir/usr/translations"
     ZIP_URL=$(curl -fsSL --retry 3 --retry-delay 60 "https://api.github.com/repos/RPCS3/rpcs3_translations/releases/latest" \
       | grep "browser_download_url" \
-      | grep "Kraken-languages.zip" \
+      | grep "RPCS3-languages.zip" \
       | cut -d '"' -f 4)
     if [ -z "$ZIP_URL" ]; then
-      echo "Failed to find Kraken-languages.zip in the latest release. Continuing without translations."
+      echo "Failed to find RPCS3-languages.zip in the latest release. Continuing without translations."
     else
       echo "Downloading translations from: $ZIP_URL"
       curl -fsSL --retry 3 --retry-delay 60 -o translations.zip "$ZIP_URL" || {

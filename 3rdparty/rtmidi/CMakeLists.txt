@@ -1,3 +1,4 @@
+# Modified by Kraken contributors on 2026-12-20 for Kraken's name.
 if(USE_SYSTEM_RTMIDI)
   message(STATUS "Kraken: using shared RtMidi")
   pkg_check_modules(RtMidi REQUIRED IMPORTED_TARGET rtmidi>=6.0.0)
