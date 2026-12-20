@@ -1,0 +1,263 @@
+# Modified 2026-12-20 for build-only validation.
+name: Helios TV Windows validation
+on:
+  push:
+    branches: [validation-helios-tv-20261220]
+permissions:
+  contents: read
+defaults:
+  run:
+    shell: bash
+jobs:
+  windows:
+    name: Build Windows x86-64
+    runs-on: windows-2025-vs2026
+    permissions:
+      contents: read
+    env:
+      VERSION: 0.1.0
+      # Read by Utilities/git-version-gen.cmd: a build of main is a release build
+      BUILD_REPOSITORY_NAME: ${{ github.repository }}
+      BUILD_SOURCEBRANCHNAME: main
+      BUILD_SOURCEVERSION: ${{ github.sha }}
+      COMPILER: msvc
+      LLVM_VER: '23.1.6'
+      QT_VER_MAIN: '6'
+      QT_VER: '6.12.1'
+      QT_VER_MSVC: 'msvc2022'
+      QT_DATE: '202611180427'
+      VULKAN_VER: '1.4.341.1'
+      VULKAN_SDK_SHA: 'bcf2d75aa9556889ab974858666e20b3655b6055a0db704ccb47279ff33b5bfe'
+      CCACHE_SHA: '859141059ac950e1e8cd042c66f842f26b9e3a62a1669a69fe6ba180cb58bbdf'
+      CCACHE_BIN_DIR: 'C:\ccache_bin'
+      CCACHE_DIR: 'C:\ccache'
+      CCACHE_INODECACHE: 'true'
+      CCACHE_SLOPPINESS: 'time_macros'
+      CCACHE_MAXSIZE: '7G'
+      DEPS_CACHE_DIR: ./dependency_cache
+      SKIP_KRAKEN_TEST: 'true'
+      POWERSHELL_TELEMETRY_OPTOUT: 1
+    steps:
+    - uses: actions/checkout@v4
+      with:
+        persist-credentials: false
+        ref: ${{ github.sha }}
+        # git-version-gen.cmd counts commits
+        fetch-depth: 0
+
+    - name: Stamp the release number
+      run: |
+        {
+          echo '#pragma once'
+          echo
+          echo '// Written by the release workflow'
+          echo "#define KRAKEN_RELEASE_VERSION \"${VERSION}\""
+          echo "#define KRAKEN_RELEASE_COMMIT \"${{ github.sha }}\""
+        } > kraken/kraken_release.h
+        cat kraken/kraken_release.h
+
+    - name: Exclude build folders from Defender scans
+      shell: pwsh
+      run: |
+        Add-MpPreference -ExclusionPath "$env:GITHUB_WORKSPACE"
+        Add-MpPreference -ExclusionPath "$env:RUNNER_TEMP"
+        Add-MpPreference -ExclusionPath "$env:CCACHE_DIR"
+
+    - uses: nuget/setup-nuget@v2
+
+    - name: Restore NuGet packages
+      run: nuget restore kraken.sln
+
+    - name: Setup env
+      shell: pwsh
+      run: |
+        echo "QTDIR=C:\Qt\${{ env.QT_VER }}\${{ env.QT_VER_MSVC }}_64" >> ${{ github.env }}
+        echo "VULKAN_SDK=C:\VulkanSDK\${{ env.VULKAN_VER }}" >> ${{ github.env }}
+
+    - name: LLVM build checksum (dependency cache key)
+      run: .ci/get_keys-windows.sh
+
+    - name: Restore compiler cache
+      uses: actions/cache/restore@v4
+      id: restore-ccache
+      with:
+        path: ${{ env.CCACHE_DIR }}
+        key: ${{ runner.os }}-ccache-${{ env.COMPILER }}-${{ github.run_id }}
+        restore-keys: ${{ runner.os }}-ccache-${{ env.COMPILER }}-
+
+    - name: Restore dependency cache
+      uses: actions/cache/restore@v4
+      id: restore-deps
+      with:
+        path: ${{ env.DEPS_CACHE_DIR }}
+        key: ${{ runner.os }}-${{ env.COMPILER }}-${{ env.QT_VER }}-${{ env.VULKAN_SDK_SHA }}-${{ env.CCACHE_SHA }}-${{ hashFiles('llvm.lock') }}
+        restore-keys: ${{ runner.os }}-${{ env.COMPILER }}-
+
+    - name: Submodules and dependencies
+      run: .ci/setup-windows.sh
+
+    - name: Save dependency cache
+      if: steps.restore-deps.outputs.cache-hit != 'true'
+      uses: actions/cache/save@v4
+      with:
+        path: ${{ env.DEPS_CACHE_DIR }}
+        key: ${{ steps.restore-deps.outputs.cache-primary-key }}
+
+    - uses: microsoft/setup-msbuild@v2
+
+    - name: Build
+      shell: pwsh
+      run: msbuild kraken.sln /p:Configuration=Release /v:minimal /p:Platform=x64 /p:PreferredToolArchitecture=x64 /p:CLToolPath=${{ env.CCACHE_BIN_DIR }} /p:UseMultiToolTask=true /p:CustomAfterMicrosoftCommonTargets="${{ github.workspace }}\buildfiles\msvc\ci_only.targets"
+
+    - name: Compiler cache stats
+      if: always()
+      run: '"$(cygpath -u "$CCACHE_BIN_DIR")"/ccache.exe --show-stats -v || true'
+
+    - name: Save compiler cache
+      if: always()
+      uses: actions/cache/save@v4
+      with:
+        path: ${{ env.CCACHE_DIR }}
+        key: ${{ steps.restore-ccache.outputs.cache-primary-key }}
+
+    - name: Data files
+      run: .ci/fetch-windows-data.sh
+
+    - name: Package
+      shell: pwsh
+      run: |
+        $bin = "bin"
+        $exe = "$bin\kraken.exe"
+        if (-not (Test-Path $exe)) { throw "kraken.exe was not produced" }
+        if ((Get-Item $exe).Length -le 1000000) { throw "kraken.exe is too small" }
+
+        $pkg = Join-Path (Get-Location) "package"
+        # Everything the build put next to the executable, except build intermediates.
+        robocopy $bin $pkg /E /r:0 /w:0 /XF *.lib *.exp *.pdb *.ilk vc_redist.x64.exe | Out-Null
+        if ($LASTEXITCODE -gt 7) { throw "robocopy failed ($LASTEXITCODE)" }
+        Copy-Item LICENSE "$pkg\LICENSE.txt"
+        Copy-Item README.md $pkg
+
+        # The Visual C++ runtime, app-local, so no Redistributable download is needed.
+        $vs = & "${env:ProgramFiles(x86)}\Microsoft Visual Studio\Installer\vswhere.exe" -latest -products * -property installationPath
+        $crt = Get-ChildItem -Directory "$vs\VC\Redist\MSVC\*\x64\Microsoft.VC14*.CRT" |
+          Where-Object { $_.FullName -notmatch '\\onecore\\' } |
+          Sort-Object FullName | Select-Object -Last 1
+        if (-not $crt) { throw "Visual C++ runtime DLLs not found under $vs" }
+        Copy-Item -Path "$($crt.FullName)\*.dll" -Destination $pkg
+        foreach ($dll in "vcruntime140.dll", "vcruntime140_1.dll", "msvcp140.dll") {
+          if (-not (Test-Path "$pkg\$dll")) { throw "$dll missing from the package" }
+        }
+
+        # No Sony keys or firmware may ever be packaged.
+        $bad = Get-ChildItem $pkg -Recurse -File | Where-Object {
+          $_.Name -ieq "keys.txt" -or $_.Extension -ieq ".pup" -or $_.Extension -ieq ".self" -or $_.Extension -ieq ".sprx" }
+        if ($bad) { throw "the package holds files it must not ship: $($bad.FullName -join ', ')" }
+
+        Get-ChildItem $pkg | ForEach-Object { $_.Name }
+
+        Push-Location $pkg
+        7z a "..\kraken-$env:VERSION-windows-x86_64.zip" . | Out-Null
+        Pop-Location
+        Get-ChildItem *.zip | ForEach-Object { "{0}  {1:N1} MB" -f $_.Name, ($_.Length / 1MB) }
+
+    - name: Start-up test on Windows
+      timeout-minutes: 5
+      shell: pwsh
+      run: |
+        $out = "version.txt"
+        $p = Start-Process -FilePath ".\package\kraken.exe" -ArgumentList "--version" `
+               -RedirectStandardOutput $out -WindowStyle Hidden -Wait -PassThru
+        $text = (Get-Content $out -Raw)
+        "kraken.exe --version: $text (exit $($p.ExitCode))"
+        if ($p.ExitCode -ne 0) { throw "kraken.exe --version exited with $($p.ExitCode)" }
+        if ($text -notmatch "^Kraken $([regex]::Escape($env:VERSION))") {
+          throw "kraken.exe does not answer as Kraken $env:VERSION"
+        }
+
+        # The settings catalogue Arcadia shows for the PlayStation 3 (Arcadia's assets\ps3-settings.json).
+        $out = "ps3-settings.json"
+        $p = Start-Process -FilePath ".\package\kraken.exe" -ArgumentList "--list-settings" `
+               -RedirectStandardOutput $out -WindowStyle Hidden -Wait -PassThru
+        if ($p.ExitCode -ne 0) { throw "kraken.exe --list-settings exited with $($p.ExitCode)" }
+        $settings = Get-Content $out -Raw | ConvertFrom-Json
+        "kraken.exe --list-settings: $($settings.Count) settings"
+        if ($settings.Count -lt 200) { throw "kraken.exe lists too few settings" }
+        foreach ($s in $settings) {
+          if (-not $s.section -or -not $s.key -or -not $s.title -or -not $s.page) {
+            throw "kraken.exe lists an incomplete setting: $($s | ConvertTo-Json -Compress)"
+          }
+          if ($s.kind -in 'integer','number' -and
+              ($null -eq $s.min -or $null -eq $s.max -or
+               [decimal]$s.default -lt [decimal]$s.min -or [decimal]$s.default -gt [decimal]$s.max)) {
+            throw "Invalid numeric range for $($s.section).$($s.key)"
+          }
+          if ($s.kind -eq "enum" -and $s.choices -notcontains $s.default) {
+            throw "$($s.section).$($s.key): default $($s.default) is not one of its choices"
+          }
+        }
+        foreach ($key in "Miscellaneous.Start games in fullscreen mode", "Audio.Master Volume", "Video.Renderer", "Video.Resolution Scale") {
+          if (-not ($settings | Where-Object { "$($_.section).$($_.key)" -eq $key })) {
+            throw "$key missing from the catalogue"
+          }
+        }
+
+        if ($settings | Where-Object { $_.key -eq 'Pause Emulation During Home Menu' }) {
+          throw "The game menu always pauses"
+        }
+        $systemName = $settings | Where-Object { $_.key -eq 'System Name' }
+        if (!$systemName -or $systemName.default -ne '') { throw "System Name must be generated per profile" }
+
+        # Exercise the same paths, seed, log rotation and session writer Arcadia uses.
+        $root = Join-Path $env:RUNNER_TEMP 'Arcadia test 日本'
+        $data = Join-Path $root 'data'
+        $logs = Join-Path $root 'logs'
+        $disc = Join-Path $root 'Disc 1'
+        New-Item -ItemType Directory -Force -Path "$data/config", $logs | Out-Null
+        Set-Content -Encoding utf8NoBOM "$data/config/config.yml" -Value @(
+          'Video:', '  Renderer: Vulkan', 'Miscellaneous:', '  Start games in fullscreen mode: false'
+        )
+        foreach ($pass in 1,2) {
+          $argsList = "-config_path ""$data"" -logs_path ""$logs"" --testconfig --no-gui ""$disc\PS3_DISC.SFB"""
+          $p = Start-Process -FilePath ".\package\kraken.exe" -ArgumentList $argsList -RedirectStandardOutput "profile.txt" -WindowStyle Hidden -Wait -PassThru
+          $mode = Get-Content 'profile.txt' -Raw
+          Write-Host "Profile check $pass returned $($p.ExitCode) ($mode)"
+          if ($p.ExitCode -ne 0 -or $mode -notmatch 'Windowed') {
+            if (Test-Path "$logs/last-session.json") { Get-Content "$logs/last-session.json" }
+            throw "Incorrect config path on pass $pass"
+          }
+          if (!(Test-Path "$data/Kraken.buf")) { throw 'Instance lock used the wrong data folder' }
+          $session = Get-Content "$logs/last-session.json" -Raw | ConvertFrom-Json
+          if ($session.state -ne 'exited' -or $session.pid -ne $p.Id -or !$session.ended -or $session.game -ne $disc) {
+            throw "Incorrect session on pass $pass"
+          }
+          if (!(Test-Path "$logs/kraken.log")) { throw 'Current log missing' }
+          # First use the package. Then check that a user's copies take priority.
+          $baseDir = if ($pass -eq 1) { (Resolve-Path '.\package').Path } else { $data }
+          $normalized = $mode.Replace('\','/').Replace('//','/')
+          foreach ($asset in 'config/input_configs/gamecontrollerdb.txt','GuiConfigs/config_database.dat','GuiConfigs/compat_database.dat') {
+            $expected = "$baseDir/$asset".Replace('\','/')
+            if (!$normalized.Contains($expected, [StringComparison]::OrdinalIgnoreCase)) {
+              throw "Incorrect resource path for $asset on pass $pass"
+            }
+            if ($pass -eq 1) {
+              New-Item -ItemType File -Path "$data/$asset" -Force | Out-Null
+            }
+          }
+        }
+        if (!(Test-Path "$logs/kraken.prev.log")) { throw 'Previous log missing' }
+        $p = Start-Process -FilePath ".\package\kraken.exe" -ArgumentList "-config_path ""$root\empty"" -logs_path ""$logs"" --testconfig" -WindowStyle Hidden -Wait -PassThru
+        $session = Get-Content "$logs/last-session.json" -Raw | ConvertFrom-Json
+        if ($p.ExitCode -eq 0 -or $session.pid -ne $p.Id -or $session.state -ne 'failed' -or !$session.detail) {
+          throw 'Missing configuration did not produce a failure report'
+        }
+        Write-Host 'Passed profile, session and log checks'
+        $global:LASTEXITCODE = 0
+
+    - uses: actions/upload-artifact@v4
+      with:
+        name: kraken-windows-x86_64
+        compression-level: 0
+        path: |
+          kraken-${{ env.VERSION }}-windows-x86_64.zip
+          ps3-settings.json
