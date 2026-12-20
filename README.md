@@ -64,7 +64,9 @@ Kraken contains no Sony firmware, system software or keys. It needs all three fr
 - The log is `kraken.log`; the previous run's log is kept as `kraken.prev.log`. `last-session.json`
   next to them says how the last run ended (running, exited or failed, with the reason).
 - `--testconfig` checks an existing `config/config.yml` with the normal profile, logs and session
-  reporting, then exits without starting a game. It prints `Fullscreen` or `Windowed` on success.
+  reporting, then exits without starting a game. It prints `Fullscreen` or `Windowed` and the
+  paths used for controller mappings and offline databases. Copies in the profile take
+  priority over packaged data. Downloads stay in the profile.
 - `--version` prints `Kraken <version>` and exits.
 - `--list-settings` prints every setting of `config.yml` as JSON (the catalogue Arcadia reads) and
   exits.

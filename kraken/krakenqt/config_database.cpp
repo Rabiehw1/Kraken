@@ -1,6 +1,8 @@
+// Modified by Kraken contributors on 2026-12-20 for Arcadia.
 #include "stdafx.h"
 #include "config_database.h"
 #include "gui_settings.h"
+#include "Emu/profile_resources.h"
 #include "downloader.h"
 #include "Emu/system_config.h"
 
@@ -38,17 +40,17 @@ std::optional<std::string> config_database::get_config(const std::string& title_
 		return std::nullopt;
 	}
 
-	QFile file(m_filepath);
+	QFile file(QString::fromStdString(kraken::resources::gui_database("config_database.dat")));
 
 	if (!file.exists())
 	{
-		gui_log.error("Config database file not found: %s", m_filepath);
+		gui_log.error("Config database file not found: %s", file.fileName());
 		return std::nullopt;
 	}
 
 	if (!file.open(QIODevice::ReadOnly))
 	{
-		gui_log.error("Config database error - Could not read database from file: %s", m_filepath);
+		gui_log.error("Config database error - Could not read database from file: %s", file.fileName());
 		return std::nullopt;
 	}
 
@@ -63,24 +65,24 @@ void config_database::request_config_database(bool online)
 	if (!online)
 	{
 		// Retrieve database from file
-		QFile file(m_filepath);
+		QFile file(QString::fromStdString(kraken::resources::gui_database("config_database.dat")));
 
 		if (!file.exists())
 		{
-			gui_log.notice("Config database file not found: %s", m_filepath);
+			gui_log.notice("Config database file not found: %s", file.fileName());
 			return;
 		}
 
 		if (!file.open(QIODevice::ReadOnly))
 		{
-			gui_log.error("Config database error - Could not read database from file: %s", m_filepath);
+			gui_log.error("Config database error - Could not read database from file: %s", file.fileName());
 			return;
 		}
 
 		const QByteArray content = file.readAll();
 		file.close();
 
-		gui_log.notice("Finished reading config database from file: %s", m_filepath);
+		gui_log.notice("Finished reading config database from file: %s", file.fileName());
 
 		// Create new set from database
 		read_json(content, online);

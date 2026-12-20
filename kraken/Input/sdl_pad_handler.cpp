@@ -5,6 +5,7 @@
 #include "sdl_pad_handler.h"
 #include "sdl_instance.h"
 #include "Emu/system_utils.hpp"
+#include "Emu/profile_resources.h"
 #include "Emu/system_config.h"
 
 LOG_CHANNEL(sdl_log, "SDL");
@@ -171,7 +172,7 @@ bool sdl_pad_handler::Init()
 
 	if (g_cfg.io.load_sdl_mappings)
 	{
-		const std::string db_path = kraken::utils::get_input_config_root() + "gamecontrollerdb.txt";
+		const std::string db_path = kraken::resources::controller_database();
 		sdl_log.notice("Adding mappings from file '%s'", db_path);
 
 		if (fs::is_file(db_path))

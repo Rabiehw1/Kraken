@@ -240,7 +240,8 @@ jobs:
             throw "kraken.exe lists an incomplete setting: $($s | ConvertTo-Json -Compress)"
           }
           if ($s.kind -in 'integer','number' -and
-              ($null -eq $s.min -or $null -eq $s.max -or $s.default -lt $s.min -or $s.default -gt $s.max)) {
+              ($null -eq $s.min -or $null -eq $s.max -or
+               [decimal]$s.default -lt [decimal]$s.min -or [decimal]$s.default -gt [decimal]$s.max)) {
             throw "Invalid numeric range for $($s.section).$($s.key)"
           }
           if ($s.kind -eq "enum" -and $s.choices -notcontains $s.default) {
@@ -283,6 +284,18 @@ jobs:
             throw "Incorrect session on pass $pass"
           }
           if (!(Test-Path "$logs/kraken.log")) { throw 'Current log missing' }
+          # First use the package. Then check that a user's copies take priority.
+          $baseDir = if ($pass -eq 1) { (Resolve-Path '.\package').Path } else { $data }
+          $normalized = $mode.Replace('\','/').Replace('//','/')
+          foreach ($asset in 'config/input_configs/gamecontrollerdb.txt','GuiConfigs/config_database.dat','GuiConfigs/compat_database.dat') {
+            $expected = "$baseDir/$asset".Replace('\','/')
+            if (!$normalized.Contains($expected, [StringComparison]::OrdinalIgnoreCase)) {
+              throw "Incorrect resource path for $asset on pass $pass"
+            }
+            if ($pass -eq 1) {
+              New-Item -ItemType File -Path "$data/$asset" -Force | Out-Null
+            }
+          }
         }
         if (!(Test-Path "$logs/kraken.prev.log")) { throw 'Previous log missing' }
         $p = Start-Process -FilePath ".\package\kraken.exe" -ArgumentList "-config_path ""$root\empty"" -logs_path ""$logs"" --testconfig" -WindowStyle Hidden -Wait -PassThru

@@ -76,6 +76,7 @@ DYNAMIC_IMPORT("ntdll.dll", NtSetTimerResolution, NTSTATUS(ULONG DesiredResoluti
 #include "Emu/system_config.h"
 #include "Emu/system_utils.hpp"
 #include "Emu/savestate_utils.hpp"
+#include "Emu/profile_resources.h"
 #include "Emu/RSX/Overlays/overlay_message.h"
 
 #include <thread>
@@ -747,6 +748,9 @@ int run_kraken(int argc, char** argv)
 		}
 
 		arcadia::print_out(g_cfg.misc.start_fullscreen ? "Fullscreen" : "Windowed");
+		arcadia::print_out("Controller database: " + kraken::resources::controller_database());
+		arcadia::print_out("Compatibility database: " + kraken::resources::gui_database("compat_database.dat"));
+		arcadia::print_out("Config database: " + kraken::resources::gui_database("config_database.dat"));
 		return EXIT_SUCCESS;
 	}
 

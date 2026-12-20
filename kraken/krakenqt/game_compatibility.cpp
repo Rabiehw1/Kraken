@@ -1,6 +1,8 @@
+// Modified by Kraken contributors on 2026-12-20 for Arcadia.
 #include "game_compatibility.h"
 #include "gui_application.h"
 #include "gui_settings.h"
+#include "Emu/profile_resources.h"
 #include "downloader.h"
 #include "localized.h"
 
@@ -202,24 +204,24 @@ void game_compatibility::RequestCompatibility(bool online)
 	if (!online)
 	{
 		// Retrieve database from file
-		QFile file(m_filepath);
+		QFile file(QString::fromStdString(kraken::resources::gui_database("compat_database.dat")));
 
 		if (!file.exists())
 		{
-			compat_log.notice("Database file not found: %s", m_filepath);
+			compat_log.notice("Database file not found: %s", file.fileName());
 			return;
 		}
 
 		if (!file.open(QIODevice::ReadOnly))
 		{
-			compat_log.error("Database Error - Could not read database from file: %s", m_filepath);
+			compat_log.error("Database Error - Could not read database from file: %s", file.fileName());
 			return;
 		}
 
 		const QByteArray content = file.readAll();
 		file.close();
 
-		compat_log.notice("Finished reading database from file: %s", m_filepath);
+		compat_log.notice("Finished reading database from file: %s", file.fileName());
 
 		// Create new map from database
 		handle_json(content, online);
