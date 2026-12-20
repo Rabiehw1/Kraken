@@ -19,7 +19,7 @@ jobs:
   Check_Coauthors:
     name: Check AI co-authors
     runs-on: ubuntu-latest
-    if: github.repository == 'RPCS3/rpcs3'
+    if: github.repository == 'Kraken/kraken'
     permissions:
       pull-requests: read
     steps:

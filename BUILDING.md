@@ -1,13 +1,13 @@
 # Building
 
-Only Windows and Linux are officially supported for building. However, various other platforms are capable of building RPCS3.
+Only Windows and Linux are officially supported for building. However, various other platforms are capable of building Kraken.
 Other instructions may be found [here](https://wiki.rpcs3.net/index.php?title=Building).
 
 ## Setup your environment
 
 ### Windows 10 or later
 
-The following tools are required to build RPCS3 on Windows 10 or later:
+The following tools are required to build Kraken on Windows 10 or later:
 - [Visual Studio 2022/2026](https://visualstudio.microsoft.com/thank-you-downloading-visual-studio/?sku=Community)
 - **Optional** - [CMake 3.28.0+](https://www.cmake.org/download/) (add to PATH)
 
@@ -23,20 +23,20 @@ The following tools are required to build RPCS3 on Windows 10 or later:
 - [Qt 6.12.1](https://www.qt.io/download-qt-installer) In case you can't download from the official installer, you can use [Another Qt installer](https://github.com/miurahr/aqtinstall) (In that case you will need to manually add the "qtmultimedia" module when installing Qt)
 - [Vulkan SDK 1.4.341.1](https://vulkan.lunarg.com/sdk/home) (see "Install the SDK" [here](https://vulkan.lunarg.com/doc/sdk/latest/windows/getting_started.html)). Note that future SDKs may not work.
 
-The `sln` solution available only on **Visual Studio** is the preferred building solution. It easily allows to build the **RPCS3** application in `Release` and `Debug` mode.
+The `sln` solution available only on **Visual Studio** is the preferred building solution. It easily allows to build the **Kraken** application in `Release` and `Debug` mode.
 
-In order to build **RPCS3** with the `sln` solution (with **Visual Studio**), **Qt** libs need to be detected. To detect the libs:
+In order to build **Kraken** with the `sln` solution (with **Visual Studio**), **Qt** libs need to be detected. To detect the libs:
 - add and set the `QTDIR` environment variable, e.g. `<QtInstallFolder>\6.12.1\msvc2022_64\`
 - or use the [Visual Studio Qt Plugin](https://marketplace.visualstudio.com/items?itemName=TheQtCompany.QtVisualStudioTools2022)
 
   **NOTE:** If you have issues with the **Visual Studio Qt Plugin**, you may want to uninstall it and install the [Legacy Qt Plugin](https://marketplace.visualstudio.com/items?itemName=TheQtCompany.LEGACYQtVisualStudioTools2022) instead.
 
-In order to build **RPCS3** with the `CMake` solution (with both **Visual Studio** and standalone **CMake** tool):
+In order to build **Kraken** with the `CMake` solution (with both **Visual Studio** and standalone **CMake** tool):
 - add and set the `Qt6_ROOT` environment variable to the **Qt** libs path, e.g. `<QtInstallFolder>\6.12.1\msvc2022_64\`
 
 ### Linux
 
-These are the essentials tools to build RPCS3 on Linux. Some of them can be installed through your favorite package manager:
+These are the essentials tools to build Kraken on Linux. Some of them can be installed through your favorite package manager:
 - Clang 17+ or GCC 13+
 - [CMake 3.28.0+](https://www.cmake.org/download/)
 - [Qt 6.12.1](https://www.qt.io/download-qt-installer)
@@ -57,7 +57,7 @@ Ubuntu is usually horrendously out of date, and some packages need to be downloa
 
 ##### Qt PPA
 
-Ubuntu usually does not have a new enough Qt package to suit rpcs3's needs. There is currently no PPA available to work around this.
+Ubuntu usually does not have a new enough Qt package to suit kraken's needs. There is currently no PPA available to work around this.
 
 ##### GCC 13.x installation
 
@@ -72,7 +72,7 @@ You can either use `update-alternatives` to setup `gcc-13`/`g++-13` as your defa
 
 ##### Vulkan SDK
 
-For Ubuntu systems, it is strongly recommended to use the official [Linux Tarball Vulkan SDK](https://vulkan.lunarg.com/doc/view/1.4.341.0/linux/getting_started.html) which will provide a compatible Vulkan SDK to compile RPCS3. If your Vulkan SDK is older, it can lead to compilation errors.
+For Ubuntu systems, it is strongly recommended to use the official [Linux Tarball Vulkan SDK](https://vulkan.lunarg.com/doc/view/1.4.341.0/linux/getting_started.html) which will provide a compatible Vulkan SDK to compile Kraken. If your Vulkan SDK is older, it can lead to compilation errors.
 
 ##### CMake
 
@@ -100,7 +100,7 @@ Clone and initialize the repository
 
 ```bash
 git clone --recurse-submodules https://github.com/RPCS3/rpcs3.git
-cd rpcs3
+cd kraken
 git submodule sync
 # This is automatically done by `git clone --recurse-submodules`,
 # but in case you forgot it, you can manually fetch submodules this way:
@@ -111,7 +111,7 @@ git submodule update --init --recursive
 
 #### Building with Visual Studio sln solution
 
-Start **Visual Studio**, click on `Open a project or solution` and select the `rpcs3.sln` file inside the RPCS3's root folder
+Start **Visual Studio**, click on `Open a project or solution` and select the `kraken.sln` file inside the Kraken's root folder
 
 ##### Configuring the Qt Plugin (if used)
 
@@ -124,12 +124,12 @@ Start **Visual Studio**, click on `Open a project or solution` and select the `r
 
 **NOTE:** The recommended build configuration is `Release`. (On older revisions: `Release - LLVM`)
 
-To speed up the compilation time, you may want to download and extract to `<rpcs3_root>\build\lib_ext\<$(Configuration)>-x64` (e.g. `c:\rpcs3\build\lib_ext\Release-x64`; the path needs to be created) the following precompiled lib:
+To speed up the compilation time, you may want to download and extract to `<kraken_root>\build\lib_ext\<$(Configuration)>-x64` (e.g. `c:\kraken\build\lib_ext\Release-x64`; the path needs to be created) the following precompiled lib:
 - [LLVM libs](https://github.com/RPCS3/llvm-mirror/releases/download/custom-build-win-23.1.6/llvmlibs_mt.7z)
 
 **NOTES:**
 - `<$(Configuration)>` can assume values `Release` or `Debug`.
-- Unoptimised/debug libs are currently not available precompiled for **LLVM**. Trying to use it when building the **RPCS3** application in `Debug` mode will provide a `cannot open file` error.
+- Unoptimised/debug libs are currently not available precompiled for **LLVM**. Trying to use it when building the **Kraken** application in `Debug` mode will provide a `cannot open file` error.
 
 If you're not using the precompiled libs, those dependency libs need to be compiled first. From the `Solution Explorer` panel:
 1) expand `__BUILD_BEFORE`
@@ -140,37 +140,37 @@ If you're not using the precompiled libs, those dependency libs need to be compi
 
 **NOTE:** Compiled dependency libs have priority over precompiled libs, if installed. It means that they will always be referenced and linked in case the precompiled libs are also available.
 
-In order to build the **RPCS3** application:
+In order to build the **Kraken** application:
 1) from the `Solution Configurations` drop-down menu, select `Release` (select `Debug` if you want to build in `Debug` mode)
 
    **NOTE:** In case you previously compiled the dependency libs under `__BUILD_BEFORE`, you have also to select the same build configuration (e.g. `Release`, if you compiled the dependency libs in `Release` mode)
 
 2) click on `Build` menu and then on `Build Solution`
-3) once the build is completed, the **RPCS3** application will be available under the `<rpcs3_root>\bin` folder
+3) once the build is completed, the **Kraken** application will be available under the `<kraken_root>\bin` folder
 
 #### Building with Visual Studio CMake solution
 
-Start **Visual Studio**, click on `Open a local folder` and select the RPCS3's root folder
+Start **Visual Studio**, click on `Open a local folder` and select the Kraken's root folder
 
 Once the project is open on VS, from the `Solution Explorer` panel:
-1) right-click on `rpcs3` and then click on `Switch to CMake Targets View`
+1) right-click on `kraken` and then click on `Switch to CMake Targets View`
 2) from the `Configuration` drop-down menu, select `msvc-release` (select `msvc-debug` if you want to build in `Debug` mode)
 3) right-click on `CMakeLists.txt Project` and then click on `Configure Cache`
-4) once the cache is created, the `rpcs3 project` will be available
-5) right-click on `rpcs3 Project` and then click on `Build All`, or click on `Build` menu and then on `Build All`
-6) once the build is completed, the **RPCS3** application will be available under the `<rpcs3_root>\build-msvc\bin` folder
+4) once the cache is created, the `kraken project` will be available
+5) right-click on `kraken Project` and then click on `Build All`, or click on `Build` menu and then on `Build All`
+6) once the build is completed, the **Kraken** application will be available under the `<kraken_root>\build-msvc\bin` folder
 
 #### Building with standalone CMake tool
 
 In case you preferred to install and use the standalone **CMake** tool:
-1) move on the RPCS3's root folder
+1) move on the Kraken's root folder
 2) execute the following commands to create the cache and to build the application (for the build, use `--preset msvc-debug` if you want to build in `Debug` mode), respectively:
 
    ```
    cmake --preset msvc
    cmake --build --preset msvc-release
    ```
-3) once the build is completed, the **RPCS3** application will be available under the `<rpcs3_root>\build-msvc\bin` folder
+3) once the build is completed, the **Kraken** application will be available under the `<kraken_root>\build-msvc\bin` folder
 
 #### Building with the PowerShell script
 
@@ -186,7 +186,7 @@ The script locates a supported Visual Studio installation, finds Qt from `Qt6_RO
 .\scripts\win_build.ps1 -Cores 8
 ```
 
-The resulting application is placed in `<rpcs3_root>\build\bin`.
+The resulting application is placed in `<kraken_root>\build\bin`.
 
 ### Linux
 
@@ -194,7 +194,7 @@ While still in the project root:
 
 1) `cmake -B build -G Ninja` to generate build files with the default compiler (override the compiler by prepending e.g. `CC=clang CXX=clang++`)
 2) `cmake --build build` to compile
-3) run RPCS3 with `build/bin/rpcs3`
+3) run Kraken with `build/bin/kraken`
 
 If compiling for ARM, pass the flag `-DUSE_NATIVE_INSTRUCTIONS=OFF` to the first `cmake` command. This resolves some NEON errors when compiling our SIMD headers.
 

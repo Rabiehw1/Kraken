@@ -1,5 +1,5 @@
 /*
-Kuroi (Dark) Theme for RPCS3
+Kuroi (Dark) Theme for Kraken
 also compatible with Dolphin
 by Ani @ https://github.com/AniLeo
 r2 (2018.05.07)
@@ -241,7 +241,7 @@ QListWidget::item:hover {
 }
 
 
-/*** RPCS3 Specifics ***/
+/*** Kraken Specifics ***/
 
 /* Define background on Setting Widgets,
 CG Disasm, Trophy Manager, RSX Debugger

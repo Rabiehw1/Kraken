@@ -1,5 +1,5 @@
 /*
-Old Steam Theme for RPCS3
+Old Steam Theme for Kraken
 by FlexBy @ https://github.com/FlexBy420
 
     Palette
@@ -492,7 +492,7 @@ QRadioButton::indicator:disabled {
     border-color: #555f4f;
 }
 
-/* Checkable items used by some RPCS3 lists. */
+/* Checkable items used by some Kraken lists. */
 QListWidget::indicator {
     width: 13px;
     height: 13px;
@@ -1004,7 +1004,7 @@ QDockWidget::close-button:pressed {
 }
 
 /* ========================================================================== */
-/* RPCS3 GAME GRID                                                            */
+/* Kraken GAME GRID                                                            */
 /* ========================================================================== */
 
 #game_list_grid_item {

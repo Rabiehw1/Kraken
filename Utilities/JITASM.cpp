@@ -82,7 +82,7 @@ void jit_announce(uptr func, usz size, std::string_view name)
 	{
 		struct entry
 		{
-			u64 addr; // RPCS3 process address
+			u64 addr; // Kraken process address
 			u32 size; // Function size
 			u32 off; // Function offset
 		};

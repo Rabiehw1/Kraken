@@ -9,15 +9,15 @@ cd build || exit 1
 CPU_ARCH="${1:-x86_64}"
 MSYS2="${2:-clang64}"
 
-echo "Deploying rpcs3 windows clang $CPU_ARCH"
+echo "Deploying kraken windows clang $CPU_ARCH"
 
 # BUILD_blablabla is CI specific, so we wrap it for portability
 ARTIFACT_DIR=$(cygpath -u "$BUILD_ARTIFACTSTAGINGDIRECTORY")
 MSYS2_CLANG_BIN=$(cygpath -w /"${MSYS2}"/bin)
 MSYS2_USR_BIN=$(cygpath -w /usr/bin)
 
-echo "Installing dependencies of: ./bin/rpcs3.exe (MSYS2 dir is '$MSYS2_CLANG_BIN', usr dir is '$MSYS2_USR_BIN')"
-cmake -DMSYS2_CLANG_BIN="$MSYS2_CLANG_BIN" -DMSYS2_USR_BIN="$MSYS2_USR_BIN" -Dexe=./bin/rpcs3.exe -P ../buildfiles/cmake/CopyRuntimeDependencies.cmake
+echo "Installing dependencies of: ./bin/kraken.exe (MSYS2 dir is '$MSYS2_CLANG_BIN', usr dir is '$MSYS2_USR_BIN')"
+cmake -DMSYS2_CLANG_BIN="$MSYS2_CLANG_BIN" -DMSYS2_USR_BIN="$MSYS2_USR_BIN" -Dexe=./bin/kraken.exe -P ../buildfiles/cmake/CopyRuntimeDependencies.cmake
 
 # Prepare compatibility and SDL database for packaging
 mkdir ./bin/config
@@ -30,10 +30,10 @@ curl -fsSL 'https://api.rpcs3.net/config/?api=v1' | iconv -f ISO-8859-1 -t UTF-8
 mkdir -p ./bin/share/qt6/translations
 ZIP_URL=$(curl -fsSL --retry 3 --retry-delay 60 "https://api.github.com/repos/RPCS3/rpcs3_translations/releases/latest" \
   | grep "browser_download_url" \
-  | grep "RPCS3-languages.zip" \
+  | grep "Kraken-languages.zip" \
   | cut -d '"' -f 4)
 if [ -z "$ZIP_URL" ]; then
-  echo "Failed to find RPCS3-languages.zip in the latest release. Continuing without translations."
+  echo "Failed to find Kraken-languages.zip in the latest release. Continuing without translations."
 else
   echo "Downloading translations from: $ZIP_URL"
   curl -fsSL --retry 3 --retry-delay 60 -o translations.zip "$ZIP_URL" || {

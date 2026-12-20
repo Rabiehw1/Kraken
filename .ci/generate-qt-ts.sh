@@ -8,6 +8,6 @@ if [ -z "$LUPDATE_PATH" ]; then
   exit 1
 else
   echo "lupdate found at: $LUPDATE_PATH"
-  $LUPDATE_PATH -recursive . -ts ../translations/rpcs3_template.ts
-  sed -i 's|filename="\.\./|filename="./|g' ../translations/rpcs3_template.ts
+  $LUPDATE_PATH -recursive . -ts ../translations/kraken_template.ts
+  sed -i 's|filename="\.\./|filename="./|g' ../translations/kraken_template.ts
 fi

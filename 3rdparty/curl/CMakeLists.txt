@@ -1,12 +1,12 @@
 # CURL
 
 if(USE_SYSTEM_CURL)
-	message(STATUS "RPCS3: using shared libcurl")
+	message(STATUS "Kraken: using shared libcurl")
 	find_package(CURL REQUIRED)
 	add_library(3rdparty_libcurl INTERFACE)
 	target_link_libraries(3rdparty_libcurl INTERFACE CURL::libcurl)
 else()
-	message(STATUS "RPCS3: building libcurl + wolfssl submodules")
+	message(STATUS "Kraken: building libcurl + wolfssl submodules")
 	set(BUILD_CURL_EXE OFF CACHE INTERNAL "")
 	set(BUILD_STATIC_CURL OFF CACHE INTERNAL "")
 	set(BUILD_STATIC_LIBS ON CACHE INTERNAL "")

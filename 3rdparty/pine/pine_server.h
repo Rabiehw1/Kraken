@@ -1,6 +1,6 @@
 // Based on https://github.com/PCSX2/pcsx2/blob/edeb0d7bd7258c58273cc4a88a9f9a823d71e48c/pcsx2/IPC.h
 // and https://github.com/PCSX2/pcsx2/blob/edeb0d7bd7258c58273cc4a88a9f9a823d71e48c/pcsx2/IPC.cpp
-// Relicensed as GPLv2 for use in RPCS3 with permission from copyright owner (Govanify).
+// Relicensed as GPLv2 for use in Kraken with permission from copyright owner (Govanify).
 
 #pragma once
 
@@ -172,7 +172,7 @@ namespace pine
 			MsgWrite16 = 5,         /**< Write 16 bit value to memory. */
 			MsgWrite32 = 6,         /**< Write 32 bit value to memory. */
 			MsgWrite64 = 7,         /**< Write 64 bit value to memory. */
-			MsgVersion = 8,         /**< Returns RPCS3 version. */
+			MsgVersion = 8,         /**< Returns Kraken version. */
 			MsgTitle = 0xB,         /**< Returns the game title. */
 			MsgID = 0xC,            /**< Returns the game ID. */
 			MsgUUID = 0xD,          /**< Returns the game UUID. */
@@ -353,7 +353,7 @@ namespace pine
 				}
 				case MsgVersion:
 				{
-					if (!write_string("RPCS3 " + Impl::get_version_and_branch()))
+					if (!write_string("Kraken " + Impl::get_version_and_branch()))
 						return error();
 					break;
 				}
@@ -602,7 +602,7 @@ namespace pine
 
 			const char* failure = bind_and_listen(m_sock, static_cast<u16>(Impl::get_port()));
 #else
-			m_socket_name = get_socket_path("rpcs3.sock", Impl::get_port(), IPC_DEFAULT_SLOT);
+			m_socket_name = get_socket_path("kraken.sock", Impl::get_port(), IPC_DEFAULT_SLOT);
 
 			m_sock = socket(AF_UNIX, SOCK_STREAM, 0);
 			if (m_sock < 0)

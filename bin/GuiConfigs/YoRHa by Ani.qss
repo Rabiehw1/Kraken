@@ -1,5 +1,5 @@
 /*
-YoRHa Theme for RPCS3
+YoRHa Theme for Kraken
 by Ani @ https://github.com/AniLeo
 r1 (2018.02.27)
 r2 (2021.08.28)
@@ -49,7 +49,7 @@ QDialog {
 	                           a solid border, smaller font size and
 	                           default font family for better readability
 
-	RPCS3: Log, TTY, Log Viewer, CG Disasm
+	Kraken: Log, TTY, Log Viewer, CG Disasm
 */
 QTextEdit, QPlainTextEdit {
 	background: rgba(52, 49, 40, 0.9);
@@ -62,7 +62,7 @@ QTextEdit, QPlainTextEdit {
 /*
 	QTableView: Style selected row
 
-	RPCS3: Game List
+	Kraken: Game List
 */
 QTableView {
 	selection-background-color: #4d4940;
@@ -125,7 +125,7 @@ QTabBar::tab::selected {
    
    QListWidget, QTreeWidget: Style indicators (checkboxes) and selected rows
 
-   RPCS3: LLE/HLE Selector, Debugger, Game Patches
+   Kraken: LLE/HLE Selector, Debugger, Game Patches
 */
 QCheckBox::indicator, QListWidget::indicator, QTreeWidget::indicator {
 	border-radius: 0.1em;
@@ -318,7 +318,7 @@ QScrollBar::up-arrow, QScrollBar::down-arrow, QScrollBar::up-button:vertical, QS
 }
 
 
-/*** RPCS3 Specifics ***/
+/*** Kraken Specifics ***/
 
 
 /* Main Window, Dialogs and some Dialogs that are actually widgets */

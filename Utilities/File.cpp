@@ -2469,7 +2469,7 @@ bool fs::file::strict_read_check(u64 offset, u64 _size, u64 type_size) const
 std::string fs::get_executable_path()
 {
 #ifdef ANDROID
-	return g_android_executable_dir + "/dummy-rpcs3.apk";
+	return g_android_executable_dir + "/dummy-kraken.apk";
 #else
 	// Use magic static
 	static const std::string s_exe_path = []
@@ -2625,7 +2625,7 @@ const std::string& fs::get_resources_dir()
 #ifdef __APPLE__
 		return exe_dir + "../Resources/";
 #else
-		return exe_dir + "../share/rpcs3/";
+		return exe_dir + "../share/kraken/";
 #endif
 
 	}();
@@ -2654,17 +2654,17 @@ const std::string& fs::get_config_dir([[maybe_unused]] bool get_config_subdirect
 #ifdef _WIN32
 		std::vector<wchar_t> buf;
 
-		// Check if RPCS3_CONFIG_DIR is set and get the required buffer size
-		DWORD size = GetEnvironmentVariable(L"RPCS3_CONFIG_DIR", nullptr, 0);
+		// Check if KRAKEN_CONFIG_DIR is set and get the required buffer size
+		DWORD size = GetEnvironmentVariable(L"KRAKEN_CONFIG_DIR", nullptr, 0);
 		if (size > 0)
 		{
-			// Resize buffer and fetch RPCS3_CONFIG_DIR
+			// Resize buffer and fetch KRAKEN_CONFIG_DIR
 			buf.resize(size);
 
-			if (GetEnvironmentVariable(L"RPCS3_CONFIG_DIR", buf.data(), size) != (size - 1))
+			if (GetEnvironmentVariable(L"KRAKEN_CONFIG_DIR", buf.data(), size) != (size - 1))
 			{
 				// Clear buffer on failure and notify user
-				MessageBoxA(nullptr, fmt::format("GetEnvironmentVariable(RPCS3_CONFIG_DIR) failed: error: %s", fmt::win_error{GetLastError(), nullptr}).c_str(), "fs::get_config_dir()", MB_ICONERROR);
+				MessageBoxA(nullptr, fmt::format("GetEnvironmentVariable(KRAKEN_CONFIG_DIR) failed: error: %s", fmt::win_error{GetLastError(), nullptr}).c_str(), "fs::get_config_dir()", MB_ICONERROR);
 				buf.clear();
 				size = 0;
 			}
@@ -2709,7 +2709,7 @@ const std::string& fs::get_config_dir([[maybe_unused]] bool get_config_subdirect
 		else // Just in case
 			dir = "./config";
 
-		dir += "/rpcs3/";
+		dir += "/kraken/";
 
 		if (!create_path(dir))
 		{
@@ -2759,7 +2759,7 @@ const std::string& fs::get_cache_dir()
 		else // Just in case
 			dir = "./cache";
 
-		dir += "/rpcs3/";
+		dir += "/kraken/";
 
 		if (!create_path(dir))
 		{

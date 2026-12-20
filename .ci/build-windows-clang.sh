@@ -49,8 +49,8 @@ cmake ..                                               \
     -DLLVM_DIR=/"${MSYS2}"/lib/cmake/llvm              \
     -DVulkan_LIBRARY=/"${MSYS2}"/lib/libvulkan-1.dll.a \
     -DSTATIC_LINK_LLVM=ON                              \
-    -DBUILD_RPCS3_TESTS=OFF                            \
-    -DRUN_RPCS3_TESTS=OFF                              \
+    -DBUILD_KRAKEN_TESTS=OFF                            \
+    -DRUN_KRAKEN_TESTS=OFF                              \
     -G Ninja
 
 ninja; build_status=$?;

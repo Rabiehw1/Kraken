@@ -1,6 +1,6 @@
 #!/bin/sh -ex
 
-cd rpcs3 || exit 1
+cd kraken || exit 1
 
 shellcheck .ci/*.sh
 
@@ -51,8 +51,8 @@ cmake ..                                               \
     -DOpenGL_GL_PREFERENCE=LEGACY                      \
     -DLLVM_DIR=/opt/llvm/lib/cmake/llvm                \
     -DSTATIC_LINK_LLVM=ON                              \
-    -DBUILD_RPCS3_TESTS="${RUN_UNIT_TESTS}"            \
-    -DRUN_RPCS3_TESTS="${RUN_UNIT_TESTS}"              \
+    -DBUILD_KRAKEN_TESTS="${RUN_UNIT_TESTS}"            \
+    -DRUN_KRAKEN_TESTS="${RUN_UNIT_TESTS}"              \
     -G Ninja
 
 ninja; build_status=$?;

@@ -1,4 +1,4 @@
-# Check and configure compiler options for RPCS3
+# Check and configure compiler options for Kraken
 
 if(USE_ARM_LSE2)
 	add_compile_definitions(ARM_FEATURE_LSE2=1)

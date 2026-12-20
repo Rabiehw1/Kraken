@@ -36,8 +36,8 @@
 /tmp
 /ipch
 /packages
-/rpcs3/Debug
-/rpcs3/Release
+/kraken/Debug
+/kraken/Release
 
 !/bin
 /bin/*
@@ -74,8 +74,8 @@ PVS/*
 
 # Ignore other system generated files
 x64/*
-rpcs3/x64/*
-rpcs3/git-version.h
+kraken/x64/*
+kraken/git-version.h
 
 # cmake
 Makefile
@@ -87,10 +87,10 @@ CPackSourceConfig.cmake
 compile_commands.json
 
 # cotire
-rpcs3/cotire/*
-rpcs3/rpcs3_*_cotire.cmake
-rpcs3/Emu/rpcs3_emu_CXX_Release_cotire.cmake
-rpcs3/Emu/rpcs3_emu_CXX_cotire.cmake
+kraken/cotire/*
+kraken/kraken_*_cotire.cmake
+kraken/Emu/kraken_emu_CXX_Release_cotire.cmake
+kraken/Emu/kraken_emu_CXX_cotire.cmake
 
 # kdevelop
 *.kdev4
@@ -99,9 +99,9 @@ rpcs3/Emu/rpcs3_emu_CXX_cotire.cmake
 # Qt
 moc_*.cpp
 qrc_*.cpp
-rpcs3_automoc.cpp
+kraken_automoc.cpp
 ui_*.h
-rpcs3/rpcs3_autogen/*
+kraken/kraken_autogen/*
 
 # QtCreator
 CMakeLists.txt.user

@@ -5,14 +5,14 @@
 // However, it's possible to override objdump utility
 // which is used to disassemeble executables.
 // This tool intercepts objdump commands, and if they
-// correspond to JIT generated objects in RPCS3,
+// correspond to JIT generated objects in Kraken,
 // it should be able to correctly disassemble them.
 // Usage:
-// 1. Make sure ~/.cache/rpcs3/ASMJIT directory exists.
+// 1. Make sure ~/.cache/kraken/ASMJIT directory exists.
 // 2. Build this utility, for example:
 //    g++-11 objdump.cpp -o objdump
 // 3. Run perf, for example:
-//    perf record -b -p `pgrep rpcs3`
+//    perf record -b -p `pgrep kraken`
 // 4. Specify --objdump override, for example:
 //    perf report --objdump=./objdump --gtk
 
@@ -49,7 +49,7 @@ int main(int argc, char* argv[])
 		home = d, home += "/.cache";
 
 	// Get cache path
-	home += "/rpcs3/ASMJIT/";
+	home += "/kraken/ASMJIT/";
 
 	// Get objects
 	int fd = open((home + ".objects").c_str(), O_RDONLY);
@@ -113,7 +113,7 @@ int main(int argc, char* argv[])
 				}
 				else
 				{
-					out_file = "/tmp/rpcs3.objdump." + std::to_string(getpid());
+					out_file = "/tmp/kraken.objdump." + std::to_string(getpid());
 					unlink(out_file.c_str());
 				}
 

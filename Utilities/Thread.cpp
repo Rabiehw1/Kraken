@@ -16,7 +16,7 @@
 #endif
 
 #ifdef __cpp_lib_stacktrace
-#include "rpcs3_version.h"
+#include "kraken_version.h"
 #include <stacktrace>
 #endif
 
@@ -2490,7 +2490,7 @@ static LONG exception_filter(PEXCEPTION_POINTERS pExp) noexcept
 		}
 	}
 
-	fmt::append(msg, "RPCS3 image base: %p.\n", GetModuleHandle(NULL));
+	fmt::append(msg, "Kraken image base: %p.\n", GetModuleHandle(NULL));
 	
 #if defined(ARCH_X64)
 	fmt::append(msg, "RAX: %016llX	RBX: %016llX\n", pExp->ContextRecord->Rax, pExp->ContextRecord->Rbx);
@@ -2765,7 +2765,7 @@ const bool s_terminate_handler_set = []() -> bool
 			utils::trap();
 		}
 
-		report_fatal_error("RPCS3 has abnormally terminated.");
+		report_fatal_error("Kraken has abnormally terminated.");
 	});
 
 	return true;
@@ -3469,7 +3469,7 @@ void thread_ctrl::set_name(std::string name)
 {
 	// Print stacktrace
 #ifdef __cpp_lib_stacktrace
-	if (rpcs3::is_local_build())
+	if (kraken::is_local_build())
 	{
 		std::ostringstream oss;
 		oss << std::stacktrace::current();

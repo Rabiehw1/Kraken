@@ -1,0 +1,12 @@
+[Desktop Entry]
+Type=Application
+Name=Kraken
+GenericName=PlayStation 3 Emulator
+Comment=An open-source PlayStation 3 emulator/debugger written in C++.
+Icon=kraken
+TryExec=kraken
+Exec=kraken %f
+Terminal=false
+Categories=Game;Emulator;
+Keywords=PS3;Playstation;
+StartupWMClass=kraken

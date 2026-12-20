@@ -1,14 +1,14 @@
 # OpenXR loader licensing
 
-RPCS3 statically links the OpenXR loader built from the [OpenXR-SDK](https://github.com/KhronosGroup/OpenXR-SDK) submodule in `OpenXR-SDK/`.
+Kraken statically links the OpenXR loader built from the [OpenXR-SDK](https://github.com/KhronosGroup/OpenXR-SDK) submodule in `OpenXR-SDK/`.
 
 The OpenXR headers and loader sources are dual-licensed as `Apache-2.0 OR MIT`.
-RPCS3 uses them under the terms of the **MIT License**, which is compatible with RPCS3's GPL-2.0 license.
+Kraken uses them under the terms of the **MIT License**, which is compatible with Kraken's GPL-2.0 license.
 
 The loader bundles jsoncpp (`OpenXR-SDK/src/external/jsoncpp`), which is licensed as `MIT OR public domain`.
-RPCS3 uses it under the terms of the **MIT License**.
+Kraken uses it under the terms of the **MIT License**.
 
-Files in the OpenXR-SDK that are licensed under `Apache-2.0` only (e.g. `src/common/xr_linear.h`) are not part of the loader and must not be used by RPCS3.
+Files in the OpenXR-SDK that are licensed under `Apache-2.0` only (e.g. `src/common/xr_linear.h`) are not part of the loader and must not be used by Kraken.
 
 ## OpenXR SDK
 

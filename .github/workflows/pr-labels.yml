@@ -11,7 +11,7 @@ jobs:
   Label_PRs:
     name: Label PRs
     runs-on: ubuntu-latest
-    if: github.repository == 'RPCS3/rpcs3'
+    if: github.repository == 'Kraken/kraken'
     permissions:
       issues: read
       pull-requests: write

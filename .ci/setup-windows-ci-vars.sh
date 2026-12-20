@@ -9,7 +9,7 @@ REPO_BRANCH="$BUILD_SOURCEBRANCHNAME"
 PR_NUMBER="$BUILD_PR_NUMBER"
 
 # Gather explicit version number and number of commits
-COMM_TAG=$(awk '/version{.*}/ { printf("%d.%d.%d", $5, $6, $7) }' ./rpcs3/rpcs3_version.cpp)
+COMM_TAG=$(awk '/version{.*}/ { printf("%d.%d.%d", $5, $6, $7) }' ./kraken/kraken_version.cpp)
 COMM_COUNT=$(git rev-list --count HEAD)
 COMM_HASH=$(git rev-parse --short=8 HEAD)
 
@@ -23,11 +23,11 @@ fi
 # Format the above into filenames
 if [ -n "$PR_NUMBER" ]; then
     AVVER="${COMM_TAG}-${COMM_HASH}"
-    BUILD_RAW="rpcs3-v${AVVER}_${BUILD_SUFFIX}"
+    BUILD_RAW="kraken-v${AVVER}_${BUILD_SUFFIX}"
     BUILD="${BUILD_RAW}.7z"
 else
     AVVER="${COMM_TAG}-${COMM_COUNT}"
-    BUILD_RAW="rpcs3-v${AVVER}-${COMM_HASH}_${BUILD_SUFFIX}"
+    BUILD_RAW="kraken-v${AVVER}-${COMM_HASH}_${BUILD_SUFFIX}"
     BUILD="${BUILD_RAW}.7z"
 fi
 

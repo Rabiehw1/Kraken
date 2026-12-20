@@ -17,7 +17,7 @@ jobs:
   Gate_PRs:
     name: Check contributor status
     runs-on: ubuntu-latest
-    if: github.repository == 'RPCS3/rpcs3'
+    if: github.repository == 'Kraken/kraken'
     permissions:
       issues: read
       pull-requests: write
@@ -101,7 +101,7 @@ jobs:
             console.log(`@${author} (${pr.author_association}) has no assigned linked issue, closing`);
             await github.rest.issues.addLabels({...target, labels: [GATED]});
             await github.rest.issues.createComment({...target, body: [
-              `Hi @${author}, thank you for your interest in contributing to RPCS3!`,
+              `Hi @${author}, thank you for your interest in contributing to Kraken!`,
               '',
               'To keep the review workload manageable, pull requests from first-time contributors must be linked to an issue that a maintainer has assigned to you. ' +
               'This pull request does not reference such an issue, so it has been closed automatically.',

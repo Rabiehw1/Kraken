@@ -20,7 +20,7 @@ if [ "$DEPLOY_APPIMAGE" = "true" ]; then
     APPIMAGE_EXTRACT_AND_RUN=1 linuxdeploy --appdir AppDir --plugin qt --plugin checkrt
 
     # Restore App Icon
-    ln -sr ./AppDir/rpcs3.svg ./AppDir/.DirIcon
+    ln -sr ./AppDir/kraken.svg ./AppDir/.DirIcon
     
     # Remove libwayland-client because it has platform-dependent exports and breaks other OSes
     rm -f ./AppDir/usr/lib/libwayland-client.so*
@@ -33,16 +33,16 @@ if [ "$DEPLOY_APPIMAGE" = "true" ]; then
     rm -f ./AppDir/usr/plugins/platforminputcontexts/libqtvirtualkeyboardplugin.so*
 
     # Remove git directory containing local commit history file
-    rm -rf ./AppDir/usr/share/rpcs3/git
+    rm -rf ./AppDir/usr/share/kraken/git
 
     # Download translations
     mkdir -p "./AppDir/usr/translations"
     ZIP_URL=$(curl -fsSL --retry 3 --retry-delay 60 "https://api.github.com/repos/RPCS3/rpcs3_translations/releases/latest" \
       | grep "browser_download_url" \
-      | grep "RPCS3-languages.zip" \
+      | grep "Kraken-languages.zip" \
       | cut -d '"' -f 4)
     if [ -z "$ZIP_URL" ]; then
-      echo "Failed to find RPCS3-languages.zip in the latest release. Continuing without translations."
+      echo "Failed to find Kraken-languages.zip in the latest release. Continuing without translations."
     else
       echo "Downloading translations from: $ZIP_URL"
       curl -fsSL --retry 3 --retry-delay 60 -o translations.zip "$ZIP_URL" || {
@@ -57,7 +57,7 @@ if [ "$DEPLOY_APPIMAGE" = "true" ]; then
     curl -fsSLo /uruntime "https://github.com/VHSgunzo/uruntime/releases/download/v0.3.4/uruntime-appimage-dwarfs-$CPU_ARCH"
     chmod +x /uruntime
     /uruntime --appimage-mkdwarfs -f --set-owner 0 --set-group 0 --no-history --no-create-timestamp \
-    --compression zstd:level=22 -S26 -B32 --header /uruntime -i AppDir -o RPCS3.AppImage
+    --compression zstd:level=22 -S26 -B32 --header /uruntime -i AppDir -o Kraken.AppImage
 
     APPIMAGE_SUFFIX="linux_${CPU_ARCH}"
     if [ "$CPU_ARCH" = "x86_64" ]; then
@@ -65,19 +65,19 @@ if [ "$DEPLOY_APPIMAGE" = "true" ]; then
         APPIMAGE_SUFFIX="linux64"
     fi
 
-    COMM_TAG=$(awk '/version{.*}/ { printf("%d.%d.%d", $5, $6, $7) }' ../rpcs3/rpcs3_version.cpp)
+    COMM_TAG=$(awk '/version{.*}/ { printf("%d.%d.%d", $5, $6, $7) }' ../kraken/kraken_version.cpp)
     COMM_COUNT="$(git rev-list --count HEAD)"
     COMM_HASH="$(git rev-parse --short=8 HEAD)"
-    RPCS3_APPIMAGE="rpcs3-v${COMM_TAG}-${COMM_COUNT}-${COMM_HASH}_${APPIMAGE_SUFFIX}.AppImage"
+    KRAKEN_APPIMAGE="kraken-v${COMM_TAG}-${COMM_COUNT}-${COMM_HASH}_${APPIMAGE_SUFFIX}.AppImage"
 
-    mv ./RPCS3*.AppImage "$RPCS3_APPIMAGE"
+    mv ./Kraken*.AppImage "$KRAKEN_APPIMAGE"
 
     # If we're building using a CI, let's copy over the AppImage artifact
     if [ -n "$BUILD_ARTIFACTSTAGINGDIRECTORY" ]; then
-        cp "$RPCS3_APPIMAGE" "$ARTDIR"
+        cp "$KRAKEN_APPIMAGE" "$ARTDIR"
     fi
 
-    FILESIZE=$(stat -c %s ./rpcs3*.AppImage)
-    SHA256SUM=$(sha256sum ./rpcs3*.AppImage | awk '{ print $1 }')
+    FILESIZE=$(stat -c %s ./kraken*.AppImage)
+    SHA256SUM=$(sha256sum ./kraken*.AppImage | awk '{ print $1 }')
     echo "${SHA256SUM};${FILESIZE}B" > "$RELEASE_MESSAGE"
 fi

@@ -16,11 +16,11 @@ Submitting your test results for Commercial Games must be done on our forums. Pl
 
 # Contributing
 
-Thank you for wanting to help improve RPCS3! Check the [Coding Style Guidelines](https://github.com/RPCS3/rpcs3/wiki/Coding-Style) and [Developer Information](https://github.com/RPCS3/rpcs3/wiki/Developer-Information). If you have any questions, hit us up on our [Discord Server](https://discord.gg/rpcs3) in the **#development** channel.
+Thank you for wanting to help improve Kraken! Check the [Coding Style Guidelines](https://github.com/RPCS3/rpcs3/wiki/Coding-Style) and [Developer Information](https://github.com/RPCS3/rpcs3/wiki/Developer-Information). If you have any questions, hit us up on our [Discord Server](https://discord.gg/rpcs3) in the **#development** channel.
 
 ## Talk to us before you write code
 
-RPCS3 is maintained by a small team of volunteers, and every pull request takes real time to review, test across many games and hardware configurations, and maintain afterwards. A change that looks simple can have side effects that only someone familiar with that part of the emulator will spot.
+Kraken is maintained by a small team of volunteers, and every pull request takes real time to review, test across many games and hardware configurations, and maintain afterwards. A change that looks simple can have side effects that only someone familiar with that part of the emulator will spot.
 
 So if you have a new idea, fix or feature in mind, **please discuss it with us first** instead of opening a pull request straight away:
 
@@ -33,7 +33,7 @@ This lets us tell you early whether the change is wanted, whether someone is alr
 
 To keep the review workload manageable, pull requests are checked automatically when they are opened:
 
-- **If you have had a commit merged into RPCS3 before**, or you are a member or collaborator of the project, you can open pull requests as usual.
+- **If you have had a commit merged into Kraken before**, or you are a member or collaborator of the project, you can open pull requests as usual.
 - **If this is your first contribution**, your pull request must be linked to an issue that a maintainer has **assigned to you**. Pull requests without one are closed automatically.
 
 The process for new contributors is:
