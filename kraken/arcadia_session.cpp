@@ -2,6 +2,7 @@
 #include "stdafx.h"
 #include "arcadia_session.h"
 #include "kraken_release.h"
+#include "Emu/settings_catalogue.h"
 
 #include "Utilities/File.h"
 #include "Utilities/StrUtil.h"
@@ -21,6 +22,9 @@
 #else
 #include <unistd.h>
 #endif
+
+// Emu/RSX/Overlays/GameMenu/overlay_game_menu.cpp: the game menu's caption and footer
+extern bool g_kraken_started_by_arcadia;
 
 namespace
 {
@@ -128,6 +132,17 @@ int arcadia::early_commands(int argc, char** argv)
 			print_out(fmt::format("Kraken %s", KRAKEN_RELEASE_VERSION));
 			return 0;
 		}
+
+		// Arcadia's settings catalogue: every setting of config.yml, as JSON. No folders,
+		// files or windows are touched.
+		if (std::string_view(argv[i]) == "--list-settings")
+		{
+			std::string json = kraken_settings_catalogue_json();
+			if (json.ends_with('\n'))
+				json.pop_back();
+			print_out(json);
+			return 0;
+		}
 	}
 
 	return -1;
@@ -194,6 +209,8 @@ void arcadia::apply_paths(int& argc, char** argv)
 		}
 		s_game = arg;
 	}
+
+	g_kraken_started_by_arcadia = started_by_arcadia();
 }
 
 bool arcadia::started_by_arcadia()

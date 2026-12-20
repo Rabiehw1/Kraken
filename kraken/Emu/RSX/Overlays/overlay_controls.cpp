@@ -1,4 +1,4 @@
-// Modified by Kraken contributors on 2026-12-20 for Kraken's name.
+// Modified by Kraken contributors on 2026-12-20 for Arcadia and for Kraken's name.
 #include "stdafx.h"
 #include "overlay_controls.h"
 
@@ -173,6 +173,19 @@ namespace rsx
 		std::unique_ptr<image_info> resource_config::load_icon(std::string_view relative_path)
 		{
 			const std::string res = relative_path.data();
+
+#ifdef _WIN32
+			// Kraken: the icons shipped next to kraken.exe come first, so an update's icons are
+			// used even when the data folder (Arcadia's -config_path) is somewhere else.
+			if (const std::string shipped_path = fs::get_executable_dir() + "/Icons/ui/" + res; fs::is_file(shipped_path))
+			{
+				auto shipped = std::make_unique<image_info>(shipped_path);
+				if (shipped->get_data())
+				{
+					return shipped;
+				}
+			}
+#endif
 
 			// First check the global config dir
 			const std::string image_path = fs::get_config_dir() + "Icons/ui/" + res;

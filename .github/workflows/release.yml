@@ -226,12 +226,35 @@ jobs:
           throw "kraken.exe does not answer as Kraken $env:VERSION"
         }
 
+        # The settings catalogue Arcadia shows for the PlayStation 3 (Arcadia's assets\ps3-settings.json).
+        $out = "ps3-settings.json"
+        $p = Start-Process -FilePath ".\package\kraken.exe" -ArgumentList "--list-settings" `
+               -RedirectStandardOutput $out -WindowStyle Hidden -Wait -PassThru
+        if ($p.ExitCode -ne 0) { throw "kraken.exe --list-settings exited with $($p.ExitCode)" }
+        $settings = Get-Content $out -Raw | ConvertFrom-Json
+        "kraken.exe --list-settings: $($settings.Count) settings"
+        if ($settings.Count -lt 200) { throw "kraken.exe lists too few settings" }
+        foreach ($s in $settings) {
+          if (-not $s.section -or -not $s.key -or -not $s.title -or -not $s.page) {
+            throw "kraken.exe lists an incomplete setting: $($s | ConvertTo-Json -Compress)"
+          }
+          if ($s.kind -eq "enum" -and $s.choices -notcontains $s.default) {
+            throw "$($s.section).$($s.key): default $($s.default) is not one of its choices"
+          }
+        }
+        foreach ($key in "Miscellaneous.Start games in fullscreen mode", "Audio.Master Volume", "Video.Renderer", "Video.Resolution Scale") {
+          if (-not ($settings | Where-Object { "$($_.section).$($_.key)" -eq $key })) {
+            throw "$key missing from the catalogue"
+          }
+        }
+
     - uses: actions/upload-artifact@v4
       with:
         name: kraken-windows-x86_64
         compression-level: 0
         path: |
           kraken-${{ env.VERSION }}-windows-x86_64.zip
+          ps3-settings.json
 
   publish:
     permissions:

@@ -1,4 +1,4 @@
-# Modified by Kraken contributors on 2026-12-20 for Kraken's name.
+# Modified by Kraken contributors on 2026-12-20 for Arcadia and for Kraken's name.
 add_library(kraken_emu STATIC
     cache_utils.cpp
     games_config.cpp
@@ -9,6 +9,7 @@ add_library(kraken_emu STATIC
     stb_image.cpp
     System.cpp
     system_config.cpp
+    settings_catalogue.cpp
     system_config_types.cpp
     system_progress.cpp
     system_utils.cpp
@@ -550,6 +551,7 @@ target_sources(kraken_emu PRIVATE
     RSX/Overlays/FriendsList/overlay_friends_list_dialog.cpp
     RSX/Overlays/HomeMenu/overlay_home_icons.cpp
     RSX/Overlays/HomeMenu/overlay_home_menu.cpp
+    RSX/Overlays/GameMenu/overlay_game_menu.cpp
     RSX/Overlays/HomeMenu/overlay_home_menu_components.cpp
     RSX/Overlays/HomeMenu/overlay_home_menu_main_menu.cpp
     RSX/Overlays/HomeMenu/overlay_home_menu_message_box.cpp

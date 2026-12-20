@@ -1,4 +1,4 @@
-// Modified by Kraken contributors on 2026-12-20 for Kraken's name.
+// Modified by Kraken contributors on 2026-12-20 for Arcadia and for Kraken's name.
 #include "stdafx.h"
 #include "main_application.h"
 #include "display_sleep_control.h"
@@ -456,6 +456,9 @@ void main_application::create_callbacks()
 			}
 		}
 #endif
+
+		// Kraken: the fonts shipped for Arcadia's game menu (data/fonts next to the executable)
+		font_dirs.push_back(fs::get_executable_dir() + "/data/fonts/");
 
 		return font_dirs;
 	};

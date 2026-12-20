@@ -1,3 +1,4 @@
+// Modified by Kraken contributors on 2026-12-20 for Arcadia.
 #include "stdafx.h"
 #include "pad_thread.h"
 #include "product_info.h"
@@ -29,6 +30,7 @@
 #include "Emu/System.h"
 #include "Emu/system_config.h"
 #include "Emu/RSX/Overlays/HomeMenu/overlay_home_menu.h"
+#include "Emu/RSX/Overlays/GameMenu/overlay_game_menu.h"
 #include "Emu/RSX/Overlays/overlay_message.h"
 #include "Emu/Cell/lv2/sys_usbd.h"
 #include "Emu/Cell/Modules/cellGem.h"
@@ -699,6 +701,18 @@ void pad_thread::operator()()
 			}
 		}
 
+		// Kraken: Escape in the game window while the game menu is open closes it (or goes back a page)
+		if (m_home_menu_open)
+		{
+			if (pad::g_home_menu_requested.exchange(false))
+			{
+				rsx::overlays::game_menu_dialog::s_close_requested = true;
+			}
+
+			// A PS press that closes the menu must not open it again: wait for a release first.
+			m_ps_button_pressed = true;
+		}
+
 		// Handle home menu if requested
 		if (!is_vsh && !m_home_menu_open && Emu.IsRunning())
 		{
@@ -742,7 +756,8 @@ void pad_thread::operator()()
 		}
 
 		// Handle paused emulation (if triggered by home menu).
-		if (m_home_menu_open && g_cfg.misc.pause_during_home_menu)
+		// Kraken: the game menu always pauses the game.
+		if (m_home_menu_open)
 		{
 			// Reset resume control if the home menu is open
 			m_resume_emulation_flag = false;
@@ -982,7 +997,9 @@ void pad_thread::open_home_menu()
 
 		input_log.notice("opening home menu...");
 
-		const error_code result = manager->create<rsx::overlays::home_menu_dialog>()->show([this](s32 status)
+		// Kraken: Arcadia's game menu in place of RPCS3's home menu (its settings pages stay
+		// reachable from the menu's Settings and Controllers tiles).
+		const error_code result = manager->create<rsx::overlays::game_menu_dialog>()->show([this](s32 status)
 		{
 			input_log.notice("closing home menu with status %d", status);
 

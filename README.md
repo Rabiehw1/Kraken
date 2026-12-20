@@ -63,6 +63,26 @@ Kraken contains no Sony firmware, system software or keys. It needs all three fr
 - The log is `kraken.log`; the previous run's log is kept as `kraken.prev.log`. `last-session.json`
   next to them says how the last run ended (running, exited or failed, with the reason).
 - `--version` prints `Kraken <version>` and exits.
+- `--list-settings` prints every setting of `config.yml` as JSON (the catalogue Arcadia reads) and
+  exits.
+
+## Game menu
+
+Press **Guide** (the PS button) or **Escape** to pause the game and open the game menu, Arcadia's
+card shared by every emulator in the family. B, Guide and Escape go back one level.
+
+- **Resume game**, **Screenshot** and **Restart game** do what they say.
+- **Save state** saves the game as it is now and continues from that point (RPCS3's save states
+  reload the game from the state they write). **Load state** lists the game's states, newest
+  first; RPCS3 keeps the last four by default (*Savestate: Maximum SaveState Files*).
+- **Settings** and **Controllers** open RPCS3's in-game settings pages (Audio, Video, Input,
+  Advanced, Overlays, Performance overlay, Debug), which hold the settings that can change while
+  a game runs. Changes are written to `config.yml` as you leave them. Every other setting is in
+  Arcadia's Settings, or Kraken's own settings window.
+- **Manage saves** lists the game's saved games and save states; A, then A again, deletes one.
+- **Change disc** is greyed out: PlayStation 3 games never ask for another disc.
+- **Return to library** closes Kraken (Arcadia waits for that); outside Arcadia it reads
+  **Quit Kraken**.
 
 ## Online
 
@@ -91,5 +111,6 @@ same steps in more detail.
 GPL-2.0-only, see [LICENSE](LICENSE). Kraken is RPCS3 with changes: RPCS3 was started in 2011 by
 DH and Hykem, and is developed by the RPCS3 team and contributors, whose copyright notices are kept
 in the source. Files Kraken changes say so with a dated notice. Third-party libraries in `3rdparty`
-keep their own licences. If you would like to support the people who wrote this emulator, support
+keep their own licences. The game menu uses Roboto Condensed (Apache 2.0) and icons drawn from Font
+Awesome Free 6 (CC BY 4.0); their licences are in `bin/data/fonts`. If you would like to support the people who wrote this emulator, support
 [RPCS3](https://rpcs3.net/patreon).

@@ -1,3 +1,4 @@
+// Modified by Kraken contributors on 2026-12-20 for Arcadia.
 #pragma once
 
 #include "overlay_home_menu_page.h"
@@ -17,6 +18,9 @@ namespace rsx
 
 			page_navigation handle_button_press(pad_button button_press, bool is_auto_repeat, u64 auto_repeat_interval_ms) override;
 			compiled_resource& get_compiled() override;
+
+			// Kraken: the game menu's Controllers tile opens the Input tab.
+			void select_tab(u32 index) { m_tabs->set_selected_tab(index); }
 
 		private:
 			void add_page(home_menu::fa_icon icon, std::shared_ptr<home_menu_page> page) override;

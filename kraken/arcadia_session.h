@@ -15,7 +15,8 @@
 
 namespace arcadia
 {
-	// Handles --version (prints "Kraken <version>"). Returns an exit code, or -1 to go on.
+	// Handles --version (prints "Kraken <version>") and --list-settings (prints Arcadia's
+	// settings catalogue). Returns an exit code, or -1 to go on.
 	// Call first thing in main().
 	int early_commands(int argc, char** argv);
 
@@ -29,7 +30,8 @@ namespace arcadia
 	// The game named on the command line, if any.
 	const std::string& game_path();
 
-	// last-session.json: "running" now, then "exited", "failed" or "crashed".
+	// last-session.json: "running" now, then "exited" or "failed". A record still saying
+	// "running" after the process is gone means it crashed.
 	void session_begin(int argc, char** argv);
 	void session_end(int exit_code);
 	void session_failed(std::string_view detail);

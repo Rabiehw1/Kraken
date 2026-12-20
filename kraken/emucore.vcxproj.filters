@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Modified by Kraken contributors on 2026-12-20 for Kraken's name. -->
+<!-- Modified by Kraken contributors on 2026-12-20 for Arcadia and for Kraken's name. -->
 <Project ToolsVersion="4.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
   <ItemGroup>
     <Filter Include="Crypto">
@@ -1057,6 +1057,9 @@
     <ClCompile Include="Emu\system_config.cpp">
       <Filter>Emu</Filter>
     </ClCompile>
+    <ClCompile Include="Emu\settings_catalogue.cpp">
+      <Filter>Emu</Filter>
+    </ClCompile>
     <ClCompile Include="Emu\Audio\AudioBackend.cpp">
       <Filter>Emu\Audio</Filter>
     </ClCompile>
@@ -1278,6 +1281,9 @@
       <Filter>Emu\GPU\RSX\Overlays\HomeMenu</Filter>
     </ClCompile>
     <ClCompile Include="Emu\RSX\Overlays\HomeMenu\overlay_home_menu.cpp">
+      <Filter>Emu\GPU\RSX\Overlays\HomeMenu</Filter>
+    </ClCompile>
+    <ClCompile Include="Emu\RSX\Overlays\GameMenu\overlay_game_menu.cpp">
       <Filter>Emu\GPU\RSX\Overlays\HomeMenu</Filter>
     </ClCompile>
     <ClCompile Include="Emu\RSX\Overlays\HomeMenu\overlay_home_menu_main_menu.cpp">
@@ -2415,6 +2421,9 @@
     <ClInclude Include="Emu\system_config.h">
       <Filter>Emu</Filter>
     </ClInclude>
+    <ClInclude Include="Emu\settings_catalogue.h">
+      <Filter>Emu</Filter>
+    </ClInclude>
     <ClInclude Include="Emu\system_config_types.h">
       <Filter>Emu</Filter>
     </ClInclude>
@@ -2786,6 +2795,9 @@
       <Filter>Emu\GPU\RSX\Overlays\HomeMenu</Filter>
     </ClInclude>
     <ClInclude Include="Emu\RSX\Overlays\HomeMenu\overlay_home_menu.h">
+      <Filter>Emu\GPU\RSX\Overlays\HomeMenu</Filter>
+    </ClInclude>
+    <ClInclude Include="Emu\RSX\Overlays\GameMenu\overlay_game_menu.h">
       <Filter>Emu\GPU\RSX\Overlays\HomeMenu</Filter>
     </ClInclude>
     <ClInclude Include="Emu\RSX\Overlays\HomeMenu\overlay_home_menu_main_menu.h">
