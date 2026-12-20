@@ -45,4 +45,6 @@ jobs:
           cl /nologo /std:c++20 /Zc:__cplusplus /permissive- /EHsc /MD tests\arcadia_startup.cpp || exit /b 1
           arcadia_startup.exe || exit /b 1
           cl /nologo /std:c++20 /Zc:__cplusplus /permissive- /EHsc /MD /O2 /DUNICODE /D_UNICODE /DWIN32_LEAN_AND_MEAN /I"%QT%\include" /I"%QT%\include\QtCore" /I"%QT%\include\QtGui" tests\arcadia_player.cpp kraken\ArcadiaStartup.cpp /Febin\player-test.exe /link /LIBPATH:"%QT%\lib" Qt6Core.lib Qt6Gui.lib user32.lib || exit /b 1
-          bin\player-test.exe launcher\assets\branding\power-on.mp4
+          bin\player-test.exe launcher\assets\branding\power-on.mp4 || exit /b 1
+          copy bin\player-test.exe . || exit /b 1
+          player-test.exe launcher\assets\branding\power-on.mp4 --without-console

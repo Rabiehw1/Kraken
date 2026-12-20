@@ -5,7 +5,7 @@
 // Pass the path to Arcadia's original four-second Power On movie.
 #include "../kraken/ArcadiaStartup.h"
 
-#include <QtCore/QDir>
+#include <QtCore/QFileInfo>
 #include <QtCore/QEventLoop>
 #include <QtCore/QFile>
 #include <QtCore/QTemporaryDir>
@@ -15,15 +15,17 @@
 
 #include <iostream>
 
-class PaintCounter final : public QObject
+class UpdateCounter final : public QObject
 {
 public:
-	int paints = 0;
+	int updates = 0;
 
 	bool eventFilter(QObject*, QEvent* event) override
 	{
-		if (event->type() == QEvent::Paint)
-			++paints;
+		// QRasterWindow dispatches paintEvent directly from UpdateRequest.
+		// A filter sees QEvent::Paint only when the window is exposed.
+		if (event->type() == QEvent::UpdateRequest)
+			++updates;
 		return false;
 	}
 };
@@ -47,7 +49,7 @@ static bool play(QWindow& window, const QString& movie, int expected_ms)
 	auto* layer = window.findChild<QWindow*>(Qt::FindDirectChildrenOnly);
 	if (!layer || layer->parent() != &window)
 		return false;
-	PaintCounter counter;
+	UpdateCounter counter;
 	layer->installEventFilter(&counter);
 	QEventLoop loop;
 	int resumed = 0;
@@ -81,16 +83,16 @@ static bool play(QWindow& window, const QString& movie, int expected_ms)
 		if (fields[1] == "film-ended")
 			elapsed = fields[0].toLongLong() - start;
 	}
-	std::cout << counter.paints << " paints in " << elapsed << " ms\n";
+	std::cout << counter.updates << " updates in " << elapsed << " ms\n";
 	QCoreApplication::sendPostedEvents(nullptr, QEvent::DeferredDelete);
 	return events.join(' ') == "boot-start film-start film-ended audio-closed controls-released game-ready" &&
-	       counter.paints > 30 && elapsed >= expected_ms - 20 && elapsed <= expected_ms + 500;
+	       counter.updates >= expected_ms / 50 && elapsed >= expected_ms - 20 && elapsed <= expected_ms + 500;
 }
 
 int main(int argc, char** argv)
 {
 	QGuiApplication app(argc, argv);
-	if (app.arguments().size() != 2)
+	if (app.arguments().size() < 2)
 		return 1;
 	const auto power_on = QFileInfo(app.arguments()[1]).absoluteFilePath();
 	QWindow game;
@@ -98,6 +100,8 @@ int main(int argc, char** argv)
 	game.show();
 	if (!play(game, power_on + ".missing", 0))
 		return 2;
+	if (app.arguments().contains("--without-console"))
+		return play(game, power_on, 4000) ? 0 : 5;
 	if (!play(game, power_on, 9000))
 		return 3;
 	if (!play(game, {}, 5000))
