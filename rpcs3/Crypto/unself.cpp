@@ -5,6 +5,9 @@
 #include "Emu/System.h"
 #include "Emu/system_utils.hpp"
 #include "Crypto/unzip.h"
+#include "Crypto/player_keys.h"
+
+#include <algorithm>
 
 inline u8 Read8(const fs::file& f)
 {
@@ -1105,6 +1108,7 @@ bool SELFDecrypter::DecryptNPDRM(u8 *metadata, u32 metadata_size)
 	}
 
 	// Decrypt our key with NP_KLIC_KEY.
+	player_keys::require("NP_KLIC_KEY");
 	aes_setkey_dec(&aes, NP_KLIC_KEY, 128);
 	aes_crypt_ecb(&aes, AES_DECRYPT, npdrm_key, npdrm_key);
 
@@ -1202,6 +1206,11 @@ bool SELFDecrypter::LoadMetadata(const u8* klic_key)
 
 	// Find the right keyset from the key vault.
 	const SELF_KEY keyset = key_v.FindSelfKey(m_prog_id_hdr.program_type, sce_hdr.se_flags, m_prog_id_hdr.program_sceversion);
+
+	if ((sce_hdr.se_flags & 0x8000) != 0x8000 && std::all_of(std::begin(keyset.erk), std::end(keyset.erk), [](u8 b) { return b == 0; }))
+	{
+		player_keys::report_missing(fmt::format("a SELF key set (type %d, revision 0x%x, version 0x%x)", m_prog_id_hdr.program_type, sce_hdr.se_flags, m_prog_id_hdr.program_sceversion));
+	}
 
 	// Set klic if given
 	if (klic_key)
@@ -1682,5 +1691,6 @@ bool get_npdrm_self_header(const fs::file& self, NPD_HEADER &npd_out)
 
 u128 get_default_self_klic()
 {
+	player_keys::require("NP_KLIC_FREE");
 	return std::bit_cast<u128>(NP_KLIC_FREE);
 }

@@ -119,6 +119,7 @@ target_sources(rpcs3_emu PRIVATE
     ../Crypto/decrypt_binaries.cpp
     ../Crypto/ec.cpp
     ../Crypto/key_vault.cpp
+    ../Crypto/player_keys.cpp
     ../Crypto/lz.cpp
     ../Crypto/md5.cpp
     ../Crypto/sha1.cpp

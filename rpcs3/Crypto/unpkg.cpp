@@ -2,6 +2,7 @@
 #include "aes.h"
 #include "sha1.h"
 #include "key_vault.h"
+#include "player_keys.h"
 #include "util/asm.hpp"
 #include "util/logs.hpp"
 #include "Utilities/StrUtil.h"
@@ -572,12 +573,14 @@ bool package_reader::set_decryption_key()
 		return true;
 	}
 
+	player_keys::require("PKG_AES_KEY");
 	std::memcpy(m_dec_key.data(), PKG_AES_KEY, m_dec_key.size());
 
 	if (std::vector<PKGEntry> entries; !read_entries(entries))
 	{
 		pkg_log.notice("PKG may be IDU, retrying with IDU key.");
 
+		player_keys::require("PKG_AES_KEY_IDU");
 		std::memcpy(m_dec_key.data(), PKG_AES_KEY_IDU, m_dec_key.size());
 
 		if (!read_entries(entries))

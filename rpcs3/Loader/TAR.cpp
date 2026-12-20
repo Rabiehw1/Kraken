@@ -5,6 +5,7 @@
 #include "Emu/Cell/timers.hpp"
 
 #include "Crypto/unself.h"
+#include "Crypto/player_keys.h"
 
 #include "TAR.h"
 
@@ -722,6 +723,8 @@ bool extract_tar(const std::string& file_path, const std::string& dir_path, fs::
 	if (SCEDecrypter self_dec(file); self_dec.LoadHeaders())
 	{
 		// Encrypted file, decrypt
+		player_keys::require("SCEPKG_ERK");
+		player_keys::require("SCEPKG_RIV");
 		self_dec.LoadMetadata(SCEPKG_ERK, SCEPKG_RIV);
 
 		if (!self_dec.DecryptData())

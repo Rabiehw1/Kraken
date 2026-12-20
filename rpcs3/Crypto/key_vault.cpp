@@ -1,6 +1,7 @@
 #include "utils.h"
 #include "aes.h"
 #include "key_vault.h"
+#include "player_keys.h"
 #include "util/logs.hpp"
 
 LOG_CHANNEL(key_vault_log, "KEY_VAULT");
@@ -20,56 +21,63 @@ SELF_KEY::SELF_KEY(u64 ver_start, u64 ver_end, u16 rev, u32 type, std::string_vi
 
 KeyVault::KeyVault()
 {
+	player_keys::load();
 	std::memcpy(klicensee_key, NP_KLIC_FREE, sizeof(klicensee_key));
 }
 
 void KeyVault::LoadSelfLV0Keys()
 {
-	sk_LV0_arr.clear();
+	sk_LV0_arr = player_keys::self_keys(KEY_LV0);
 }
 
 void KeyVault::LoadSelfLDRKeys()
 {
-	sk_LDR_arr.clear();
+	sk_LDR_arr = player_keys::self_keys(KEY_LDR);
 }
 
 void KeyVault::LoadSelfLV1Keys()
 {
-	sk_LV1_arr.clear();
+	sk_LV1_arr = player_keys::self_keys(KEY_LV1);
 }
 
 void KeyVault::LoadSelfLV2Keys()
 {
-	sk_LV2_arr.clear();
+	sk_LV2_arr = player_keys::self_keys(KEY_LV2);
 }
 
 void KeyVault::LoadSelfISOKeys()
 {
-	sk_ISO_arr.clear();
+	sk_ISO_arr = player_keys::self_keys(KEY_ISO);
 }
 
 void KeyVault::LoadSelfAPPKeys()
 {
-	sk_APP_arr.clear();
+	sk_APP_arr = player_keys::self_keys(KEY_APP);
 }
 
 void KeyVault::LoadSelfNPDRMKeys()
 {
-	sk_NPDRM_arr.clear();
+	sk_NPDRM_arr = player_keys::self_keys(KEY_NPDRM);
 }
 
 void KeyVault::LoadSelfUNK7Keys()
 {
-	sk_UNK7_arr.clear();
+	sk_UNK7_arr = player_keys::self_keys(KEY_UNK7);
 }
 
 SELF_KEY KeyVault::GetSelfLV0Key() const
 {
+	if (sk_LV0_arr.empty())
+		return SELF_KEY(0, 0, 0, 0, "", "", "", "", 0);
+
 	return sk_LV0_arr[0];
 }
 
 SELF_KEY KeyVault::GetSelfLDRKey() const
 {
+	if (sk_LDR_arr.empty())
+		return SELF_KEY(0, 0, 0, 0, "", "", "", "", 0);
+
 	return sk_LDR_arr[0];
 }
 

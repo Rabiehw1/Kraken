@@ -1,5 +1,6 @@
 #include "stdafx.h"
 #include "key_vault.h"
+#include "player_keys.h"
 #include "unedat.h"
 #include "sha1.h"
 #include "lz.h"
@@ -19,6 +20,11 @@ LOG_CHANNEL(edat_log, "EDAT");
 void generate_key(int crypto_mode, int version, u8* key_final, u8* iv_final, const u8* key, const u8* iv)
 {
 	const int mode = crypto_mode & 0xF0000000;
+	if (mode == 0x10000000 || mode == 0x20000000)
+	{
+		player_keys::require(version ? "EDAT_KEY_1" : "EDAT_KEY_0");
+		player_keys::require("EDAT_IV");
+	}
 	switch (mode)
 	{
 	case 0x10000000:
@@ -49,6 +55,15 @@ void generate_key(int crypto_mode, int version, u8* key_final, u8* iv_final, con
 void generate_hash(int hash_mode, int version, u8* hash_final, const u8* hash)
 {
 	const int mode = hash_mode & 0xF0000000;
+	if (mode == 0x10000000)
+	{
+		player_keys::require(version ? "EDAT_KEY_1" : "EDAT_KEY_0");
+		player_keys::require("EDAT_IV");
+	}
+	else if (mode == 0x20000000)
+	{
+		player_keys::require(version ? "EDAT_HASH_1" : "EDAT_HASH_0");
+	}
 	switch (mode)
 	{
 	case 0x10000000:
@@ -639,6 +654,7 @@ bool validate_npd_hashes(std::string_view file_name, const u8* klicensee, const 
 	}
 
 	// Hash with NPDRM_OMAC_KEY_3 and compare with title_hash.
+	player_keys::require("NP_OMAC_KEY_3");
 	// Try to ignore case sensivity with file extension
 	const bool title_hash_result =
 		cmac_hash_compare(const_cast<u8*>(NP_OMAC_KEY_3), 0x10, buf.get(), buf_len, npd.title_hash, 0x10) ||
@@ -751,24 +767,31 @@ fs::file DecryptEDAT(const fs::file& input, const std::string& input_file_name, 
 	case 0:
 		break;
 	case 1:
+		player_keys::require("NP_KLIC_FREE");
 		memcpy(&devklic, NP_KLIC_FREE, 0x10);
 		break;
 	case 2:
+		player_keys::require("NP_OMAC_KEY_2");
 		memcpy(&devklic, NP_OMAC_KEY_2, 0x10);
 		break;
 	case 3:
+		player_keys::require("NP_OMAC_KEY_3");
 		memcpy(&devklic, NP_OMAC_KEY_3, 0x10);
 		break;
 	case 4:
+		player_keys::require("NP_KLIC_KEY");
 		memcpy(&devklic, NP_KLIC_KEY, 0x10);
 		break;
 	case 5:
+		player_keys::require("NP_PSX_KEY");
 		memcpy(&devklic, NP_PSX_KEY, 0x10);
 		break;
 	case 6:
+		player_keys::require("NP_PSP_KEY_1");
 		memcpy(&devklic, NP_PSP_KEY_1, 0x10);
 		break;
 	case 7:
+		player_keys::require("NP_PSP_KEY_2");
 		memcpy(&devklic, NP_PSP_KEY_2, 0x10);
 		break;
 	case 8:
@@ -818,6 +841,7 @@ bool EDATADecrypter::ReadHeader(bool verbose)
 	if ((edatHeader.flags & SDAT_FLAG) == SDAT_FLAG)
 	{
 		// Generate SDAT key.
+		player_keys::require("SDAT_KEY");
 		dec_key = std::bit_cast<u128>(npdHeader.dev_hash) ^ std::bit_cast<u128>(SDAT_KEY);
 	}
 	else

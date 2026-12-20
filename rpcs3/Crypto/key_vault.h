@@ -36,71 +36,71 @@ struct SELF_KEY
 constexpr u32 PASSPHRASE_KEY_LEN = 16;
 constexpr u32 PASSPHRASE_OUT_LEN = 4096;
 
-constexpr u8 SC_ISO_SERIES_KEY_1[PASSPHRASE_KEY_LEN] = {}; // removed: Sony key, supplied by the player
+inline u8 SC_ISO_SERIES_KEY_1[PASSPHRASE_KEY_LEN]{}; // Sony key: from the player's keys.txt (player_keys.h)
 
-constexpr u8 SC_ISO_SERIES_KEY_2[PASSPHRASE_KEY_LEN] = {}; // removed: Sony key, supplied by the player
+inline u8 SC_ISO_SERIES_KEY_2[PASSPHRASE_KEY_LEN]{}; // Sony key: from the player's keys.txt (player_keys.h)
 
-constexpr u8 SC_KEY_FOR_MASTER_1[PASSPHRASE_KEY_LEN] = {}; // removed: Sony key, supplied by the player
+inline u8 SC_KEY_FOR_MASTER_1[PASSPHRASE_KEY_LEN]{}; // Sony key: from the player's keys.txt (player_keys.h)
 
-constexpr u8 SC_KEY_FOR_MASTER_2[PASSPHRASE_KEY_LEN] = {}; // removed: Sony key, supplied by the player
+inline u8 SC_KEY_FOR_MASTER_2[PASSPHRASE_KEY_LEN]{}; // Sony key: from the player's keys.txt (player_keys.h)
 
-constexpr u8 SC_ISO_SERIES_INTERNAL_KEY_1[PASSPHRASE_KEY_LEN] = {}; // removed: Sony key, supplied by the player
+inline u8 SC_ISO_SERIES_INTERNAL_KEY_1[PASSPHRASE_KEY_LEN]{}; // Sony key: from the player's keys.txt (player_keys.h)
 
-constexpr u8 SC_ISO_SERIES_INTERNAL_KEY_2[PASSPHRASE_KEY_LEN] = {}; // removed: Sony key, supplied by the player
+inline u8 SC_ISO_SERIES_INTERNAL_KEY_2[PASSPHRASE_KEY_LEN]{}; // Sony key: from the player's keys.txt (player_keys.h)
 
-constexpr u8 SC_ISO_SERIES_INTERNAL_KEY_3[PASSPHRASE_KEY_LEN] = {}; // removed: Sony key, supplied by the player
+inline u8 SC_ISO_SERIES_INTERNAL_KEY_3[PASSPHRASE_KEY_LEN]{}; // Sony key: from the player's keys.txt (player_keys.h)
 
-constexpr u8 PKG_AES_KEY_IDU[0x10] = {}; // removed: Sony key, supplied by the player
+inline u8 PKG_AES_KEY_IDU[0x10]{}; // Sony key: from the player's keys.txt (player_keys.h)
 
-constexpr u8 PKG_AES_KEY[0x10] = {}; // removed: Sony key, supplied by the player
+inline u8 PKG_AES_KEY[0x10]{}; // Sony key: from the player's keys.txt (player_keys.h)
 
-constexpr u8 PKG_AES_KEY2[0x10] = {}; // removed: Sony key, supplied by the player
+inline u8 PKG_AES_KEY2[0x10]{}; // Sony key: from the player's keys.txt (player_keys.h)
 
-constexpr u8 PKG_AES_KEY_VITA_1[0x10] = {}; // removed: Sony key, supplied by the player
+inline u8 PKG_AES_KEY_VITA_1[0x10]{}; // Sony key: from the player's keys.txt (player_keys.h)
 
-constexpr u8 PKG_AES_KEY_VITA_2[0x10] = {}; // removed: Sony key, supplied by the player
+inline u8 PKG_AES_KEY_VITA_2[0x10]{}; // Sony key: from the player's keys.txt (player_keys.h)
 
-constexpr u8 PKG_AES_KEY_VITA_3[0x10] = {}; // removed: Sony key, supplied by the player
+inline u8 PKG_AES_KEY_VITA_3[0x10]{}; // Sony key: from the player's keys.txt (player_keys.h)
 
-constexpr u8 NP_IDPS[0x10] = {}; // removed: Sony key, supplied by the player
+inline u8 NP_IDPS[0x10]{}; // Sony key: from the player's keys.txt (player_keys.h)
 
-constexpr u8 NP_KLIC_FREE[0x10] = {}; // removed: Sony key, supplied by the player
+inline u8 NP_KLIC_FREE[0x10]{}; // Sony key: from the player's keys.txt (player_keys.h)
 
-constexpr u8 NP_OMAC_KEY_2[0x10] = {}; // removed: Sony key, supplied by the player
+inline u8 NP_OMAC_KEY_2[0x10]{}; // Sony key: from the player's keys.txt (player_keys.h)
 
-constexpr u8 NP_OMAC_KEY_3[0x10] = {}; // removed: Sony key, supplied by the player
+inline u8 NP_OMAC_KEY_3[0x10]{}; // Sony key: from the player's keys.txt (player_keys.h)
 
-constexpr u8 NP_KLIC_KEY[0x10] = {}; // removed: Sony key, supplied by the player
+inline u8 NP_KLIC_KEY[0x10]{}; // Sony key: from the player's keys.txt (player_keys.h)
 
-constexpr u8 NP_RIF_KEY[0x10] = {}; // removed: Sony key, supplied by the player
+inline u8 NP_RIF_KEY[0x10]{}; // Sony key: from the player's keys.txt (player_keys.h)
 
 // PSP Minis
-constexpr u8 NP_PSP_KEY_1[0x10] = {}; // removed: Sony key, supplied by the player
+inline u8 NP_PSP_KEY_1[0x10]{}; // Sony key: from the player's keys.txt (player_keys.h)
 
 // PSP Remasters
-constexpr u8 NP_PSP_KEY_2[0x10] = {}; // removed: Sony key, supplied by the player
+inline u8 NP_PSP_KEY_2[0x10]{}; // Sony key: from the player's keys.txt (player_keys.h)
 
-constexpr u8 NP_PSX_KEY[0x10] = {}; // removed: Sony key, supplied by the player
+inline u8 NP_PSX_KEY[0x10]{}; // Sony key: from the player's keys.txt (player_keys.h)
 
-constexpr u8 RAP_KEY[0x10] = {}; // removed: Sony key, supplied by the player
+inline u8 RAP_KEY[0x10]{}; // Sony key: from the player's keys.txt (player_keys.h)
 
-constexpr u8 RAP_PBOX[0x10] = {}; // removed: Sony key, supplied by the player
+inline u8 RAP_PBOX[0x10]{}; // Sony key: from the player's keys.txt (player_keys.h)
 
-constexpr u8 RAP_E1[0x10] = {}; // removed: Sony key, supplied by the player
+inline u8 RAP_E1[0x10]{}; // Sony key: from the player's keys.txt (player_keys.h)
 
-constexpr u8 RAP_E2[0x10] = {}; // removed: Sony key, supplied by the player
+inline u8 RAP_E2[0x10]{}; // Sony key: from the player's keys.txt (player_keys.h)
 
-constexpr u8 SDAT_KEY[0x10] = {}; // removed: Sony key, supplied by the player
+inline u8 SDAT_KEY[0x10]{}; // Sony key: from the player's keys.txt (player_keys.h)
 
-constexpr u8 EDAT_KEY_0[0x10] = {}; // removed: Sony key, supplied by the player
+inline u8 EDAT_KEY_0[0x10]{}; // Sony key: from the player's keys.txt (player_keys.h)
 
-constexpr u8 EDAT_HASH_0[0x10] = {}; // removed: Sony key, supplied by the player
+inline u8 EDAT_HASH_0[0x10]{}; // Sony key: from the player's keys.txt (player_keys.h)
 
-constexpr u8 EDAT_KEY_1[0x10] = {}; // removed: Sony key, supplied by the player
+inline u8 EDAT_KEY_1[0x10]{}; // Sony key: from the player's keys.txt (player_keys.h)
 
-constexpr u8 EDAT_HASH_1[0x10] = {}; // removed: Sony key, supplied by the player
+inline u8 EDAT_HASH_1[0x10]{}; // Sony key: from the player's keys.txt (player_keys.h)
 
-constexpr u8 EDAT_IV[0x10] = {}; // removed: Sony key, supplied by the player
+inline u8 EDAT_IV[0x10]{}; // Sony key: from the player's keys.txt (player_keys.h)
 
 constexpr u8 VSH_CURVE_P[0x14] = {
 	0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0x00, 0x00, 0x00, 0x01, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF
@@ -131,11 +131,11 @@ constexpr u8 VSH_PUB[0x28] = {
 	0x6E, 0x73, 0x6A, 0xBF, 0x81, 0xF7, 0x0E, 0xE9, 0x16, 0x1B, 0x0D, 0xDE, 0xB0, 0x26, 0x76, 0x1A, 0xFF, 0x7B, 0xC8, 0x5B
 };
 
-constexpr u8 SCEPKG_RIV[0x10] = {}; // removed: Sony key, supplied by the player
+inline u8 SCEPKG_RIV[0x10]{}; // Sony key: from the player's keys.txt (player_keys.h)
 
-constexpr u8 SCEPKG_ERK[0x20] = {}; // removed: Sony key, supplied by the player
+inline u8 SCEPKG_ERK[0x20]{}; // Sony key: from the player's keys.txt (player_keys.h)
 
-constexpr u8 PUP_KEY[0x40] = {}; // removed: Sony key, supplied by the player
+inline u8 PUP_KEY[0x40]{}; // Sony key: from the player's keys.txt (player_keys.h)
 
                                              // name; location; notes
 constexpr s64 PAID_01 = 0x0003CD28CB47D3C1L; // spu_token_processor.self; CoreOS; Only for 2E - 083.007

@@ -2,6 +2,7 @@
 
 #include "Crypto/sha1.h"
 #include "Crypto/key_vault.h"
+#include "Crypto/player_keys.h"
 
 #include "PUP.h"
 
@@ -102,6 +103,7 @@ pup_error pup_object::validate_hashes()
 		m_file.read(buffer.data(), file.data_length);
 
 		u8 output[20] = {};
+		player_keys::require("PUP_KEY");
 		sha1_hmac(PUP_KEY, sizeof(PUP_KEY), buffer.data(), buffer.size(), output);
 
 		// Compare to hash entry

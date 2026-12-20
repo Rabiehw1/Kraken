@@ -77,6 +77,7 @@
 
 #include "Crypto/unpkg.h"
 #include "Crypto/unself.h"
+#include "Crypto/player_keys.h"
 #include "Crypto/unzip.h"
 #include "Crypto/decrypt_binaries.h"
 
@@ -1681,6 +1682,8 @@ void main_window::HandlePupInstallation(main_window* mw, const QString& file_pat
 
 				SCEDecrypter self_dec(update_file);
 				self_dec.LoadHeaders();
+				player_keys::require("SCEPKG_ERK");
+				player_keys::require("SCEPKG_RIV");
 				self_dec.LoadMetadata(SCEPKG_ERK, SCEPKG_RIV);
 				self_dec.DecryptData();
 

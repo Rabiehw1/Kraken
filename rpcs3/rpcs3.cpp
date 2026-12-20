@@ -28,6 +28,7 @@
 #include "util/console.h"
 #include "util/asm.hpp"
 #include "Crypto/decrypt_binaries.h"
+#include "Crypto/player_keys.h"
 #ifdef _WIN32
 #include "module_verifier.hpp"
 #include "util/dyn_lib.hpp"
@@ -749,6 +750,9 @@ int run_rpcs3(int argc, char** argv)
 
 	// Before we proceed, run some sanity checks
 	run_platform_sanity_checks();
+
+	// The player's own keys, if any (Kraken carries none of Sony's)
+	player_keys::load();
 
 #ifdef __linux__
 	struct ::rlimit rlim;
