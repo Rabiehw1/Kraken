@@ -231,19 +231,31 @@ namespace rsx
 
 		void game_menu_dialog::update(u64 timestamp_us)
 		{
-			if (fade_animation.active)
 			{
-				fade_animation.update(timestamp_us);
+				std::lock_guard lock(m_mutex);
+
+				if (fade_animation.active)
+				{
+					fade_animation.update(timestamp_us);
+				}
+
+				if (m_view == view::settings && m_settings)
+				{
+					m_settings->update(timestamp_us);
+				}
 			}
 
-			if (m_view == view::settings && m_settings)
+			// Closing waits for the input thread, so it happens without the lock.
+			if (m_fade_out_done.exchange(false))
 			{
-				m_settings->update(timestamp_us);
+				finish_close();
 			}
 		}
 
 		void game_menu_dialog::on_button_pressed(pad_button button_press, bool is_auto_repeat)
 		{
+			std::lock_guard lock(m_mutex);
+
 			if (fade_animation.active || m_closing)
 				return;
 
@@ -524,19 +536,27 @@ namespace rsx
 		void game_menu_dialog::begin_close(after_close action, u32 state_index)
 		{
 			m_closing = true;
+			m_after = action;
+			m_after_state = state_index;
 			fade_animation.current = color4f(1.f);
 			fade_animation.end = color4f(0.f);
 			fade_animation.active = true;
+			fade_animation.on_finish = [this] { m_fade_out_done = true; };
+		}
 
-			fade_animation.on_finish = [this, action, state_index]
+		void game_menu_dialog::finish_close()
+		{
+			const after_close action = m_after;
+			const u32 state_index = m_after_state;
+
+			close(true, true);
+
+			Emu.BlockingCallFromMainThread([]()
 			{
-				close(true, true);
+				Emu.Resume();
+			});
 
-				Emu.BlockingCallFromMainThread([]()
-				{
-					Emu.Resume();
-				});
-
+			{
 				switch (action)
 				{
 				case after_close::resume:
@@ -581,7 +601,7 @@ namespace rsx
 					});
 					break;
 				}
-			};
+			}
 		}
 
 		void game_menu_dialog::build_tiles(compiled_resource& out, s16 x, s16 y, u16 w)
@@ -690,6 +710,7 @@ namespace rsx
 			}
 
 			compiled_resource result;
+			std::lock_guard lock(m_mutex);
 
 			if (m_view == view::settings && m_settings)
 			{

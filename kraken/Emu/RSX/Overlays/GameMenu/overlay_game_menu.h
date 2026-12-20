@@ -5,6 +5,7 @@
 #include "Emu/Cell/ErrorCodes.h"
 
 #include <memory>
+#include <mutex>
 #include <string>
 #include <vector>
 
@@ -95,12 +96,19 @@ namespace rsx
 
 			bool m_dirty = true;
 			bool m_closing = false;
+			after_close m_after = after_close::resume;
+			u32 m_after_state = 0;
+			atomic_t<bool> m_fade_out_done = false;
 			compiled_resource m_compiled;
 			animation_color_interpolate fade_animation{};
+
+			// Input arrives on the overlay input thread; drawing and update() on the RSX thread.
+			std::mutex m_mutex;
 
 			void choose(tile t);
 			void move(int dx, int dy);
 			void begin_close(after_close action, u32 state_index = 0);
+			void finish_close();
 			void open_page(view v);
 			void open_settings(bool controllers);
 			void leave_settings();
