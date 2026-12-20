@@ -12,6 +12,7 @@
 
 #include <string>
 #include <string_view>
+#include <vector>
 
 namespace arcadia
 {
@@ -20,9 +21,18 @@ namespace arcadia
 	// Call first thing in main().
 	int early_commands(int argc, char** argv);
 
-	// Reads and removes -config_path and -logs_path, and points Kraken's folders at them.
-	// Call before anything asks for a folder.
-	void apply_paths(int& argc, char** argv);
+	// Reads -config_path and -logs_path and points Kraken's folders at them, and notes the
+	// game. The command line is not changed. Call before anything asks for a folder.
+	void apply_paths(int argc, char** argv);
+
+	// The command line in UTF-8 (on Windows from the wide command line, not main()'s argv).
+	std::vector<std::string> utf8_arguments(int argc, char** argv);
+
+	// -config_path and -logs_path (each followed by a folder), which Kraken's option parser skips.
+	bool is_path_option(std::string_view arg);
+
+	// The game to boot for a path Arcadia listed: a disc's PS3_DISC.SFB means its folder.
+	std::string game_from_listing(const std::string& path);
 
 	// True when Arcadia's arguments were given and a game was named.
 	bool started_by_arcadia();

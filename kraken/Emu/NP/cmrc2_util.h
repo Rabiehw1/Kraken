@@ -10,7 +10,7 @@
 inline constexpr usz MAX_SERIALISED_SKUS = 6;
 
 static const u32 SCE_NP_COMMERCE2_LEGAL_DESC_LEN = 52;
-static const char LEGAL_TEXT[SCE_NP_COMMERCE2_LEGAL_DESC_LEN] = "No file content is distributed/downloaded by Kraken.";
+static const char LEGAL_TEXT[SCE_NP_COMMERCE2_LEGAL_DESC_LEN] = "No file content is distributed/downloaded by Kraken"; // Kraken: one letter longer than RPCS3, so no full stop
 
 namespace commerce2
 {

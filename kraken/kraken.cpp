@@ -875,7 +875,26 @@ int run_kraken(int argc, char** argv)
 
 	parser.addOption(QCommandLineOption("N/A", "Arguments after \"--\" are considered emulation arguments."));
 
-	parser.process(app->arguments());
+	// Kraken: Arcadia's -config_path and -logs_path were read in main() (arcadia_session.cpp),
+	// and a disc listed by its PS3_DISC.SFB boots from its folder.
+	QStringList arguments = app->arguments();
+	for (qsizetype i = 1; i < arguments.size();)
+	{
+		if (arguments[i] == "--")
+			break;
+		if (arcadia::is_path_option(arguments[i].toStdString()) && i + 1 < arguments.size())
+		{
+			arguments.remove(i, 2);
+			continue;
+		}
+		if (!arguments[i].startsWith('-'))
+		{
+			arguments[i] = QString::fromStdString(arcadia::game_from_listing(arguments[i].toStdString()));
+		}
+		i++;
+	}
+
+	parser.process(arguments);
 
 	for (const auto& opt : parser.optionNames())
 	{

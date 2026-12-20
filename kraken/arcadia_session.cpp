@@ -15,9 +15,11 @@
 #include <ctime>
 #include <mutex>
 #include <set>
+#include <vector>
 
 #ifdef _WIN32
 #include <windows.h>
+#include <shellapi.h>
 #include <process.h>
 #else
 #include <unistd.h>
@@ -148,28 +150,59 @@ int arcadia::early_commands(int argc, char** argv)
 	return -1;
 }
 
-void arcadia::apply_paths(int& argc, char** argv)
+std::vector<std::string> arcadia::utf8_arguments(int argc, char** argv)
 {
-	std::string data_dir, log_dir;
-	int out = 1;
-
-	for (int i = 1; i < argc; i++)
+#ifdef _WIN32
+	// main()'s argv is in the ANSI code page; the wide command line holds every character.
+	int count = 0;
+	if (LPWSTR* list = CommandLineToArgvW(GetCommandLineW(), &count))
 	{
-		const std::string_view arg = argv[i];
-		const bool is_config = arg == "-config_path" || arg == "--config_path";
-		const bool is_logs = arg == "-logs_path" || arg == "--logs_path";
+		std::vector<std::string> out;
+		for (int i = 0; i < count; i++)
+			out.push_back(wchar_to_utf8(list[i]));
+		LocalFree(list);
+		return out;
+	}
+#endif
+	return {argv, argv + argc};
+}
 
-		if ((is_config || is_logs) && i + 1 < argc)
+bool arcadia::is_path_option(std::string_view arg)
+{
+	return arg == "-config_path" || arg == "--config_path" || arg == "-logs_path" || arg == "--logs_path";
+}
+
+std::string arcadia::game_from_listing(const std::string& path)
+{
+	// Arcadia lists a disc folder by its PS3_DISC.SFB; the game is the folder it is in.
+	const usz slash = path.find_last_of("/\\");
+	if (slash == umax)
+		return path;
+
+	std::string name = path.substr(slash + 1);
+	std::transform(name.begin(), name.end(), name.begin(), [](unsigned char c) { return static_cast<char>(std::toupper(c)); });
+	return name == "PS3_DISC.SFB" ? path.substr(0, slash) : path;
+}
+
+void arcadia::apply_paths(int argc, char** argv)
+{
+	// The command line itself is left as it is: Kraken's own option parser skips these
+	// options (kraken.cpp), and on Windows Qt then reads the real, Unicode command line.
+	const std::vector<std::string> args = utf8_arguments(argc, argv);
+
+	std::string data_dir, log_dir;
+	std::vector<std::string_view> rest;
+
+	for (usz i = 1; i < args.size(); i++)
+	{
+		const std::string_view arg = args[i];
+		if (is_path_option(arg) && i + 1 < args.size())
 		{
-			(is_config ? data_dir : log_dir) = argv[++i];
+			(arg.find("config") != umax ? data_dir : log_dir) = args[++i];
 			continue;
 		}
-
-		argv[out++] = argv[i];
+		rest.push_back(arg);
 	}
-
-	argc = out;
-	argv[argc] = nullptr;
 
 	s_config_given = !data_dir.empty();
 
@@ -196,9 +229,9 @@ void arcadia::apply_paths(int& argc, char** argv)
 	fs::set_folder_overrides(data_dir, log_dir);
 
 	// The game is the last argument that is neither an option nor an option's value.
-	for (int i = 1; i < argc; i++)
+	for (usz i = 0; i < rest.size(); i++)
 	{
-		const std::string_view arg = argv[i];
+		const std::string_view arg = rest[i];
 		if (arg == "--")
 			break;
 		if (arg.starts_with("-"))
@@ -207,7 +240,7 @@ void arcadia::apply_paths(int& argc, char** argv)
 				i++;
 			continue;
 		}
-		s_game = arg;
+		s_game = game_from_listing(std::string(arg));
 	}
 
 	g_kraken_started_by_arcadia = started_by_arcadia();

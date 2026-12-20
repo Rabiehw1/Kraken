@@ -162,7 +162,7 @@ void fmt_class_string<game_boot_result>::format(std::string& out, u64 arg)
 		case game_boot_result::unsupported_disc_type: return "This disc type is not supported yet";
 		case game_boot_result::disc_key_missing: return "Missing decryption key for the disc";
 		case game_boot_result::disc_key_invalid: return "Wrong decryption key for the disc";
-		case game_boot_result::savestate_corrupted: return "Savestate data is corrupted or it's not an Kraken savestate";
+		case game_boot_result::savestate_corrupted: return "Savestate data is corrupted or it's not a Kraken savestate";
 		case game_boot_result::savestate_version_unsupported: return "Savestate versioning data differs from your Kraken build.\nTry to use an older or newer Kraken build.\nEspecially if you know the build that created the savestate.";
 		case game_boot_result::still_running: return "Game is still running";
 		case game_boot_result::already_added: return "Game was already added";
