@@ -12,7 +12,6 @@ int main(int argc, char** argv)
 		return code;
 
 	arcadia::apply_paths(argc, argv);
-	arcadia::session_begin(argc, argv);
 
 	const int exit_code = run_kraken(argc, argv);
 	sys_log.notice("Kraken terminated with exit code %d", exit_code);

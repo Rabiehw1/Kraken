@@ -499,7 +499,9 @@ bool boot_current_game_savestate(bool testing, u32 index)
 			return result;
 		}
 
-		if (result)
+		// Check before stopping a running game, even if the state was replaced
+		// between opening the menu and confirming the selection.
+		if (result && is_savestate_compatible(savestate_path))
 		{
 			sys_log.success("Booting the most recent savestate \'%s\' using the Reload shortcut.", savestate_path);
 

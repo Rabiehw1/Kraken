@@ -1211,6 +1211,18 @@ void gs_frame::mouse_hide_timeout()
 
 bool gs_frame::event(QEvent* ev)
 {
+	// Escape stays available even if the general keyboard shortcut handler is off.
+	if (m_disable_kb_hotkeys && ev->type() == QEvent::KeyPress)
+	{
+		const auto* key = static_cast<QKeyEvent*>(ev);
+		if (key->key() == Qt::Key_Escape && key->modifiers() == Qt::NoModifier)
+		{
+			if (!key->isAutoRepeat())
+				pad::g_home_menu_requested = true;
+			return true;
+		}
+	}
+
 	if (ev->type() == QEvent::Close)
 	{
 		if (m_gui_settings->GetValue(gui::ib_confirm_exit).toBool())

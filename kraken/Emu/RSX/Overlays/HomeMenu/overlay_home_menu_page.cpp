@@ -1,3 +1,4 @@
+// Modified by Kraken contributors on 2026-12-20 for Arcadia.
 #include "stdafx.h"
 #include "overlay_home_menu_page.h"
 #include "Emu/emu_callbacks.h"
@@ -253,7 +254,12 @@ namespace rsx
 					show_dialog(get_localized_string(localized_string_id::HOME_MENU_SETTINGS_SAVE), [this]()
 					{
 						rsx_log.notice("home_menu_page: saving settings...");
-						g_emu_callbacks.save_emu_settings();
+						if (!g_emu_callbacks.save_emu_settings(g_backup_cfg.to_string()))
+						{
+							rsx_log.error("Could not save the active profile");
+							play_sound(sound_effect::dialog_error);
+							return;
+						}
 
 						if (m_config_changed)
 						{

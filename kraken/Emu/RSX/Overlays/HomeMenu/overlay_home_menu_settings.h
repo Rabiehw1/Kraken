@@ -26,6 +26,7 @@ namespace rsx
 			void add_page(home_menu::fa_icon icon, std::shared_ptr<home_menu_page> page) override;
 
 			std::unique_ptr<tabbed_container> m_tabs;
+			compiled_resource m_frame;
 		};
 
 		struct home_menu_settings_page : public home_menu_page

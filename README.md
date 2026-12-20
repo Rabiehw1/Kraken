@@ -1,3 +1,4 @@
+<!-- Modified by Kraken contributors on 2026-12-20 for Arcadia. -->
 <p align="center">
     <img height="192px" src="kraken/kraken.svg" />
 </p>
@@ -62,6 +63,8 @@ Kraken contains no Sony firmware, system software or keys. It needs all three fr
   folder; Arcadia passes both. The `KRAKEN_CONFIG_DIR` environment variable still works.
 - The log is `kraken.log`; the previous run's log is kept as `kraken.prev.log`. `last-session.json`
   next to them says how the last run ended (running, exited or failed, with the reason).
+- `--testconfig` checks an existing `config/config.yml` with the normal profile, logs and session
+  reporting, then exits without starting a game. It prints `Fullscreen` or `Windowed` on success.
 - `--version` prints `Kraken <version>` and exits.
 - `--list-settings` prints every setting of `config.yml` as JSON (the catalogue Arcadia reads) and
   exits.
@@ -74,12 +77,16 @@ card shared by every emulator in the family. B, Guide and Escape go back one lev
 - **Resume game**, **Screenshot** and **Restart game** do what they say.
 - **Save state** saves the game as it is now and continues from that point (RPCS3's save states
   reload the game from the state they write). **Load state** lists the game's states, newest
-  first; RPCS3 keeps the last four by default (*Savestate: Maximum SaveState Files*).
+  first. Kraken keeps four by default, with a limit of 1 to 64. Suspend mode closes the game
+  when saving and disables in-game loading.
 - **Settings** and **Controllers** open RPCS3's in-game settings pages (Audio, Video, Input,
   Advanced, Overlays, Performance overlay, Debug), which hold the settings that can change while
   a game runs. Changes are written to `config.yml` as you leave them. Every other setting is in
-  Arcadia's Settings, or Kraken's own settings window.
-- **Manage saves** lists the game's saved games and save states; A, then A again, deletes one.
+  Arcadia's Settings, or Kraken's own settings window. LB and RB change tabs. Guide and Escape
+  are reserved for the menu and cancel input capture. Changes go to the global profile unless a
+  per-game profile is active. A read-only override keeps changes for the current session only.
+- **Manage saves** lists the game's saved games and states. Press A twice to delete a selection.
+  The menu checks the saved game's metadata and skips linked or nested directories.
 - **Change disc** is greyed out: PlayStation 3 games never ask for another disc.
 - **Return to library** closes Kraken (Arcadia waits for that); outside Arcadia it reads
   **Quit Kraken**.

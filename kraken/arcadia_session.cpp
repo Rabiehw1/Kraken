@@ -1,3 +1,4 @@
+// Modified by Kraken contributors on 2026-12-20 for Arcadia.
 // Kraken contributors, 2026. GPL-2.0-only, like the rest of Kraken (LICENSE).
 #include "stdafx.h"
 #include "arcadia_session.h"
@@ -117,11 +118,9 @@ namespace
 		j += "}\n";
 
 		// Write a whole file, then swap it in, so Arcadia never reads half a record.
-		const std::string temp = path + ".tmp";
-		if (fs::write_file(temp, fs::rewrite, j))
-		{
-			fs::rename(temp, path, true);
-		}
+		fs::pending_file temp(path);
+		if (!temp.file || temp.file.write(j.data(), j.size()) != j.size() || !temp.commit())
+			std::fputs("Kraken could not update last-session.json.\n", stderr);
 	}
 }
 
@@ -129,7 +128,15 @@ int arcadia::early_commands(int argc, char** argv)
 {
 	for (int i = 1; i < argc; i++)
 	{
-		if (std::string_view(argv[i]) == "--version")
+		const std::string_view arg = argv[i];
+		if (arg == "--" || arg == "--error")
+			break;
+		if (is_path_option(arg) || s_value_options.contains(arg))
+		{
+			++i;
+			continue;
+		}
+		if (arg == "--version")
 		{
 			print_out(fmt::format("Kraken %s", KRAKEN_RELEASE_VERSION));
 			return 0;
@@ -176,12 +183,14 @@ std::string arcadia::game_from_listing(const std::string& path)
 {
 	// Arcadia lists a disc folder by its PS3_DISC.SFB; the game is the folder it is in.
 	const usz slash = path.find_last_of("/\\");
-	if (slash == umax)
-		return path;
-
-	std::string name = path.substr(slash + 1);
+	std::string name = path.substr(slash == umax ? 0 : slash + 1);
 	std::transform(name.begin(), name.end(), name.begin(), [](unsigned char c) { return static_cast<char>(std::toupper(c)); });
-	return name == "PS3_DISC.SFB" ? path.substr(0, slash) : path;
+	if (name != "PS3_DISC.SFB")
+		return path;
+	if (slash == umax)
+		return ".";
+	// Keep the separator on filesystem roots, including a disc mounted as D:\.
+	return path.substr(0, slash == 0 || (slash == 2 && path[1] == ':') ? slash + 1 : slash);
 }
 
 void arcadia::apply_paths(int argc, char** argv)
@@ -191,17 +200,37 @@ void arcadia::apply_paths(int argc, char** argv)
 	const std::vector<std::string> args = utf8_arguments(argc, argv);
 
 	std::string data_dir, log_dir;
-	std::vector<std::string_view> rest;
+	s_game.clear();
 
 	for (usz i = 1; i < args.size(); i++)
 	{
 		const std::string_view arg = args[i];
-		if (is_path_option(arg) && i + 1 < args.size())
+		if (arg == "--error")
+			return;
+		if (arg == "--")
 		{
+			if (s_game.empty() && i + 1 < args.size())
+				s_game = game_from_listing(args[i + 1]);
+			break;
+		}
+		if (is_path_option(arg))
+		{
+			if (i + 1 >= args.size() || args[i + 1].empty() || args[i + 1] == "--" ||
+				is_path_option(args[i + 1]) || args[i + 1].starts_with("--"))
+			{
+				std::fprintf(stderr, "Kraken: %s needs a folder.\n", args[i].c_str());
+				std::exit(EXIT_FAILURE);
+			}
 			(arg.find("config") != umax ? data_dir : log_dir) = args[++i];
 			continue;
 		}
-		rest.push_back(arg);
+		if (s_value_options.contains(arg))
+		{
+			++i;
+			continue;
+		}
+		if (!arg.starts_with("-") && s_game.empty())
+			s_game = game_from_listing(args[i]);
 	}
 
 	s_config_given = !data_dir.empty();
@@ -209,7 +238,11 @@ void arcadia::apply_paths(int argc, char** argv)
 	if (!data_dir.empty())
 	{
 		data_dir = normalise_dir(data_dir);
-		fs::create_path(data_dir);
+		if (!fs::create_path(data_dir) && !fs::is_dir(data_dir))
+		{
+			std::fputs("Kraken: cannot create the data folder.\n", stderr);
+			std::exit(EXIT_FAILURE);
+		}
 	}
 
 	if (!log_dir.empty())
@@ -223,25 +256,14 @@ void arcadia::apply_paths(int argc, char** argv)
 
 	if (!log_dir.empty())
 	{
-		fs::create_path(log_dir);
+		if (!fs::create_path(log_dir) && !fs::is_dir(log_dir))
+		{
+			std::fputs("Kraken: cannot create the log folder.\n", stderr);
+			std::exit(EXIT_FAILURE);
+		}
 	}
 
 	fs::set_folder_overrides(data_dir, log_dir);
-
-	// The game is the last argument that is neither an option nor an option's value.
-	for (usz i = 0; i < rest.size(); i++)
-	{
-		const std::string_view arg = rest[i];
-		if (arg == "--")
-			break;
-		if (arg.starts_with("-"))
-		{
-			if (s_value_options.contains(arg))
-				i++;
-			continue;
-		}
-		s_game = game_from_listing(std::string(arg));
-	}
 
 	g_kraken_started_by_arcadia = started_by_arcadia();
 }
@@ -261,6 +283,13 @@ void arcadia::session_begin(int argc, char** argv)
 	for (int i = 1; i < argc; i++)
 	{
 		const std::string_view arg = argv[i];
+		if (arg == "--")
+			break;
+		if (is_path_option(arg) || (arg != "--error" && s_value_options.contains(arg)))
+		{
+			++i;
+			continue;
+		}
 		// The --error child only shows a dialog for the process that failed.
 		if (arg == "--error" || arg == "--help" || arg == "-h" || arg == "--styles" || arg == "--codecs")
 			return;
@@ -273,12 +302,12 @@ void arcadia::session_begin(int argc, char** argv)
 
 	std::atexit([]
 	{
-		// A normal exit that didn't pass through session_end (for example exit()).
+		// A parser error may call exit() directly. Only session_end knows a clean exit.
 		if (!s_finished.exchange(true))
 		{
 			std::lock_guard lock(s_mutex);
 			if (s_active)
-				write_record("exited", "", true);
+				write_record("failed", "Kraken stopped before startup or shutdown completed.", true);
 		}
 	});
 }
@@ -308,8 +337,11 @@ void arcadia::session_failed(std::string_view detail)
 		return;
 
 	// The first line is the error; the rest is diagnostics already in the log.
-	const std::string_view first = detail.substr(0, std::min(detail.find('\n'), usz{300}));
-	write_record("failed", first, true);
+	usz end = std::min(detail.find_first_of("\r\n"), std::min(detail.size(), usz{512}));
+	// A truncated UTF-8 code point would make the entire JSON record unreadable.
+	while (end > 0 && end < detail.size() && (static_cast<unsigned char>(detail[end]) & 0xc0) == 0x80)
+		--end;
+	write_record("failed", detail.substr(0, end), true);
 }
 
 void arcadia::print_out(std::string_view text)

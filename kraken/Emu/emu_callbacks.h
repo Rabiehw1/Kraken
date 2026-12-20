@@ -5,6 +5,7 @@
 #include "util/shared_ptr.hpp"
 
 #include <functional>
+#include <string>
 
 enum class localized_string_id;
 
@@ -32,7 +33,7 @@ struct emu_callbacks
 	std::function<void()> init_mouse_handler;
 	std::function<void(std::string_view title_id)> init_pad_handler;
 	std::function<void()> update_emu_settings;
-	std::function<void()> save_emu_settings;
+	std::function<bool(const std::string&)> save_emu_settings;
 	std::function<void()> close_gs_frame;
 	std::function<std::unique_ptr<class GSFrameBase>()> get_gs_frame;
 	std::function<std::unique_ptr<class GSFrameBase>()> replace_gs_frame;

@@ -657,6 +657,17 @@ std::array<std::vector<std::set<u32>>, PadHandlerBase::button::button_count> Pad
 		mapping[button::orientation_reset_button] = find_key_combos(button_list, cfg->orientation_reset_button.to_string());
 	}
 
+	// Guide belongs to the game menu even in an older or customized profile.
+	// Drop the whole conflicting chord, never turn it into a different shortcut.
+	for (const auto& [code, name] : button_list)
+	{
+		if (name != "Guide" && name != "PS Button")
+			continue;
+		for (auto& combos : mapping)
+			std::erase_if(combos, [code](const auto& chord) { return chord.contains(code); });
+		mapping[button::ps].push_back({code});
+	}
+
 	return mapping;
 }
 

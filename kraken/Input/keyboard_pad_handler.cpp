@@ -541,7 +541,7 @@ void keyboard_pad_handler::processKeyEvent(QKeyEvent* event, bool pressed)
 		return;
 	}
 
-	if (event->isAutoRepeat())
+	if (event->isAutoRepeat() || event->key() == Qt::Key_Escape)
 	{
 		event->ignore();
 		return;

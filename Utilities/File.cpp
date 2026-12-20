@@ -2342,6 +2342,7 @@ bool fs::dir::open(const std::string& path)
 
 			info.name = wchar_to_utf8(found.cFileName);
 			info.is_directory = (found.dwFileAttributes & FILE_ATTRIBUTE_DIRECTORY) != 0;
+			info.is_symlink = (found.dwFileAttributes & FILE_ATTRIBUTE_REPARSE_POINT) != 0;
 			info.is_writable = (found.dwFileAttributes & FILE_ATTRIBUTE_READONLY) == 0;
 			info.size = (static_cast<u64>(found.nFileSizeHigh) << 32) | static_cast<u64>(found.nFileSizeLow);
 			info.atime = to_time(found.ftLastAccessTime);
@@ -2698,6 +2699,8 @@ const std::string& fs::get_config_dir([[maybe_unused]] bool get_config_subdirect
 			}
 		}
 
+		const bool using_config_dir = size != 0;
+
 		// Fallback to executable path if needed
 		for (DWORD buf_size = MAX_PATH; size == 0; buf_size += MAX_PATH)
 		{
@@ -2722,7 +2725,11 @@ const std::string& fs::get_config_dir([[maybe_unused]] bool get_config_subdirect
 
 		std::replace(dir.begin(), dir.end(), '\\', '/');
 
-		dir.resize(dir.rfind('/') + 1);
+		// The environment override already names a directory, even without a trailing slash.
+		if (!using_config_dir)
+			dir.resize(dir.rfind('/') + 1);
+		else if (!dir.ends_with('/'))
+			dir += '/';
 #else
 
 #ifdef __APPLE__

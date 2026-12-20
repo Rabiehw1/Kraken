@@ -122,5 +122,14 @@ QKeySequence shortcut_settings::get_key_sequence(const shortcut_info& entry, con
 
 	const QString saved_value = gui_settings->GetValue(get_shortcut_gui_save(entry.name)).toString();
 
-	return QKeySequence::fromString(saved_value);
+	const QKeySequence sequence = QKeySequence::fromString(saved_value);
+	if (entry.handler_id == shortcut_handler_id::game_window)
+	{
+		const QKeySequence escape(Qt::Key_Escape);
+		if (entry.name == "gw_home_menu")
+			return escape;
+		if (escape.matches(sequence) != QKeySequence::NoMatch)
+			return {};
+	}
+	return sequence;
 }

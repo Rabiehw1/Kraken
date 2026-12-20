@@ -747,7 +747,8 @@ void pad_thread::operator()()
 			}
 
 			// Make sure we call this function only once per button press
-			if ((ps_button_pressed && !m_ps_button_pressed) || pad::g_home_menu_requested.exchange(false))
+			const bool menu_requested = pad::g_home_menu_requested.exchange(false);
+			if ((ps_button_pressed && !m_ps_button_pressed) || menu_requested)
 			{
 				open_home_menu();
 			}

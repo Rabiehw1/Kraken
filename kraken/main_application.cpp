@@ -13,6 +13,7 @@
 #include "Utilities/File.h"
 #include "Input/pad_thread.h"
 #include "Emu/emu_callbacks.h"
+#include "Emu/menu_settings.h"
 #include "Emu/System.h"
 #include "Emu/system_config.h"
 #include "Emu/system_utils.hpp"
@@ -162,12 +163,36 @@ void main_application::create_callbacks()
 		});
 	};
 
-	g_emu_callbacks.save_emu_settings = [this]()
+	// This callback runs on the overlay input thread, which holds the pad lock.
+	// Do not block waiting for the GUI thread to process input while saving.
+	g_emu_callbacks.save_emu_settings = [](const std::string& before)
 	{
-		Emu.BlockingCallFromMainThread([&]()
+		const std::string active = g_cfg.name;
+		const std::string current = g_cfg.to_string();
+		if (current == before)
+			return true;
+
+		// Only update Kraken's own profiles. A disc-side or database override
+		// must not silently become the global configuration.
+		if (active.empty() || (active != fs::get_config_dir(true) + "config.yml" &&
+			active != kraken::utils::get_custom_config_path(Emu.GetTitleID())))
+			return false;
+
+		std::string profile;
 		{
-			Emulator::SaveSettings(g_cfg.to_string(), Emu.GetTitleID());
-		});
+			const fs::file file(active, fs::read);
+			if (!file)
+				return false;
+			profile = file.to_string();
+		}
+		if (!menu_settings::update(profile, before, current))
+			return false;
+
+		fs::pending_file output(active);
+		if (!output.file || output.file.write(profile.data(), profile.size()) != profile.size() || !output.commit())
+			return false;
+		g_backup_cfg.from_string(current);
+		return true;
 	};
 
 	g_emu_callbacks.init_kb_handler = [this]()

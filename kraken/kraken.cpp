@@ -281,7 +281,7 @@ std::set<std::string> get_one_drive_paths()
 		constexpr DWORD size = 32767;
 		std::vector<wchar_t> buffer(size);
 		GetModuleFileNameW(nullptr, buffer.data(), size);
-		const std::wstring arg(text.cbegin(), text.cend()); // ignore unicode for now
+		const std::wstring arg = utf8_to_wchar(text);
 		_wspawnl(_P_WAIT, buffer.data(), buffer.data(), L"--error", arg.c_str(), nullptr);
 #else
 		pid_t pid;
@@ -650,6 +650,9 @@ int run_kraken(int argc, char** argv)
 		report_fatal_error(fmt::format("Cannot create'%s' or '%s' (error=%s)", log_name, lock_name, fs::g_tls_error));
 	}
 
+	// Only the process owning this profile may rotate logs or replace its session.
+	arcadia::session_begin(argc, argv);
+
 #ifdef _WIN32
 	if (!SetProcessWorkingSetSize(GetCurrentProcess(), 0x80000000, 0xC0000000)) // 2-3 GiB
 	{
@@ -670,18 +673,21 @@ int run_kraken(int argc, char** argv)
 
 	std::unique_ptr<logs::listener> log_file;
 	{
-		// Check free space
+		fs::create_path(fs::get_log_dir());
 		fs::device_stat stats{};
-		if (!fs::statfs(fs::get_cache_dir(), stats) || stats.avail_free < 128 * 1024 * 1024)
+		if (!fs::statfs(fs::get_log_dir(), stats) || stats.avail_free < 128 * 1024 * 1024)
 		{
 			std::fprintf(stderr, "Not enough free space for logs (%f KB)", stats.avail_free / 1000000.);
 		}
 
 		// Keep the previous run's log as kraken.prev.log, as Arcadia's emulators do
-		fs::create_path(fs::get_log_dir());
 		if (fs::is_file(log_name))
 		{
-			fs::rename(log_name, fs::get_log_dir() + "kraken.prev.log", true);
+			if (!fs::rename(log_name, fs::get_log_dir() + "kraken.prev.log", true))
+			{
+				arcadia::session_failed("Could not rotate kraken.log. Close any program holding the log open.");
+				return EXIT_FAILURE;
+			}
 		}
 
 		// Limit log size to ~25% of free space
@@ -725,6 +731,20 @@ int run_kraken(int argc, char** argv)
 		time.text = fmt::format("Current Time: %s", std::chrono::system_clock::now());
 
 		logs::set_init({std::move(ver), std::move(arch), std::move(sys), std::move(os), std::move(qt), std::move(time)});
+	}
+
+	// Check the packaged launcher path without opening a window or booting a game.
+	if (find_arg("testconfig", qt_argv) != -1)
+	{
+		const fs::file profile(fs::get_config_dir(true) + "config.yml", fs::read);
+		if (!profile || !g_cfg.from_string(profile.to_string()))
+		{
+			arcadia::session_failed("Could not read config/config.yml.");
+			return EXIT_FAILURE;
+		}
+
+		arcadia::print_out(g_cfg.misc.start_fullscreen ? "Fullscreen" : "Windowed");
+		return EXIT_SUCCESS;
 	}
 
 #ifdef ARCH_ARM64
@@ -886,10 +906,6 @@ int run_kraken(int argc, char** argv)
 		{
 			arguments.remove(i, 2);
 			continue;
-		}
-		if (!arguments[i].startsWith('-'))
-		{
-			arguments[i] = QString::fromStdString(arcadia::game_from_listing(arguments[i].toStdString()));
 		}
 		i++;
 	}
@@ -1256,7 +1272,7 @@ int run_kraken(int argc, char** argv)
 
 				if (g_headless || s_no_gui)
 				{
-					report_fatal_error(fmt::format("Booting savestate '%s' failed!\n\nReason: %s", path, error));
+					report_fatal_error(fmt::format("Save state failed to boot (%s): %s", error, path));
 				}
 			}
 		});
@@ -1287,7 +1303,11 @@ int run_kraken(int argc, char** argv)
 	else if (const QStringList args = parser.positionalArguments(); (!args.isEmpty() || !emu_argv.empty()) && !is_updating && !parser.isSet(arg_installfw) && !parser.isSet(arg_installpkg))
 	{
 		u32 emu_argv_pos = 0;
-		std::string spath = (args.isEmpty() ? emu_argv[emu_argv_pos++] : ::at32(args, 0).toStdString());
+		std::string spath = arcadia::game_path();
+		if (args.isEmpty())
+			++emu_argv_pos;
+		else
+			spath = arcadia::game_from_listing(::at32(args, 0).toStdString());
 
 		if (spath.starts_with(Emulator::vfs_boot_prefix))
 		{
@@ -1372,7 +1392,7 @@ int run_kraken(int argc, char** argv)
 
 		if (!spath.starts_with("%KRAKEN_"))
 		{
-			spath = QFileInfo(::at32(args, 0)).absoluteFilePath().toStdString();
+			spath = QFileInfo(QString::fromStdString(spath)).absoluteFilePath().toStdString();
 		}
 
 		// Postpone startup to main event loop
@@ -1389,7 +1409,7 @@ int run_kraken(int argc, char** argv)
 
 				if (g_headless || s_no_gui)
 				{
-					report_fatal_error(fmt::format("Booting '%s' failed!\n\nReason: %s", path, error));
+					report_fatal_error(fmt::format("Boot failed (%s): %s", error, path));
 				}
 			}
 		});
@@ -1407,8 +1427,9 @@ int run_kraken(int argc, char** argv)
 			QMessageBox::warning(nullptr, QObject::tr("Missing command-line arguments!"), QObject::tr("Cannot run no-gui mode without boot target.\nTerminating..."));
 		}
 
+		arcadia::session_failed("No game was provided.");
 		Emu.Quit(true);
-		return 0;
+		return EXIT_FAILURE;
 	}
 	else if (g_cfg.misc.start_big_picture_mode || parser.isSet(arg_big_picture))
 	{

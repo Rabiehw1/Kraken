@@ -1,3 +1,4 @@
+// Modified by Kraken contributors on 2026-12-20 for Arcadia.
 #include "stdafx.h"
 #include "overlay_home_menu_settings.h"
 #include "Emu/system_config.h"
@@ -61,6 +62,22 @@ namespace rsx
 
 		page_navigation home_menu_settings::handle_button_press(pad_button button_press, bool is_auto_repeat, u64 auto_repeat_interval_ms)
 		{
+			if (button_press == pad_button::L1 || button_press == pad_button::R1)
+			{
+				auto* current = ensure(dynamic_cast<home_menu_page*>(m_tabs->get_selected()));
+				if (current->m_popup || (current->m_message_box && current->m_message_box->visible))
+					return page_navigation::stay;
+
+				const u32 count = m_tabs->tab_count();
+				const u32 offset = button_press == pad_button::L1 ? count - 1 : 1;
+				current->on_deactivate();
+				m_tabs->set_selected_tab((m_tabs->get_selected_idx() + offset) % count);
+				if (!m_tabs->is_in_selection_mode())
+					ensure(dynamic_cast<home_menu_page*>(m_tabs->get_selected()))->on_activate();
+				play_sound(sound_effect::cursor);
+				return page_navigation::stay;
+			}
+
 			if (!m_tabs->is_in_selection_mode())
 			{
 				auto page = ensure(dynamic_cast<home_menu_page*>(m_tabs->get_selected()));
@@ -128,10 +145,11 @@ namespace rsx
 
 		compiled_resource& home_menu_settings::get_compiled()
 		{
-			// TODO: Caching
-			compiled_resources = home_menu_page::get_compiled();
-			compiled_resources.add(m_tabs->get_compiled());
-			return compiled_resources;
+			// The page may return its own cached commands. Compose into a separate
+			// buffer so a cached frame never accumulates another copy of the tabs.
+			m_frame = home_menu_page::get_compiled();
+			m_frame.add(m_tabs->get_compiled());
+			return m_frame;
 		}
 
 		home_menu_settings_audio::home_menu_settings_audio(s16 x, s16 y, u16 width, u16 height, bool use_separators, home_menu_page* parent)

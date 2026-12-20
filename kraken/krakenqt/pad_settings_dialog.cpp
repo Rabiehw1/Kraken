@@ -640,6 +640,14 @@ void pad_settings_dialog::InitButtons()
 
 				if (button_id > button_ids::id_pad_begin && button_id < button_ids::id_pad_end && button_id == values.button_id)
 				{
+					if (key == "Guide" || key == "PS Button")
+					{
+						s_pressed_buttons.clear();
+						s_pressed_sticks = {};
+						s_first_input_timer.Stop();
+						ReactivateButtons();
+						return;
+					}
 					if (s_pressed_buttons.empty())
 					{
 						s_first_input_timer.Start();
@@ -1092,6 +1100,13 @@ void pad_settings_dialog::keyPressEvent(QKeyEvent* keyEvent)
 	{
 		// We are not remapping a button, so pass the event to the base class.
 		QDialog::keyPressEvent(keyEvent);
+		return;
+	}
+
+	if (keyEvent->key() == Qt::Key_Escape)
+	{
+		keyEvent->accept();
+		ReactivateButtons();
 		return;
 	}
 

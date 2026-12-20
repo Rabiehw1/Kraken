@@ -1,3 +1,4 @@
+// Modified by Kraken contributors on 2026-12-20 for Arcadia.
 // Kraken contributors, 2026. GPL-2.0-only, like the rest of Kraken (LICENSE).
 #include "stdafx.h"
 #include "overlay_game_menu.h"
@@ -259,19 +260,23 @@ namespace rsx
 			if (fade_animation.active || m_closing)
 				return;
 
-			// Guide (the PS button) and Escape go back one level, like B.
-			const bool back = button_press == pad_button::circle || button_press == pad_button::ps;
+			// The console may swap Cross and Circle. Arcadia always uses A to accept
+			// and B to go back, independently of the game's regional preference.
+			if (g_cfg.sys.enter_button_assignment == enter_button_assign::circle)
+			{
+				if (button_press == pad_button::circle)
+					button_press = pad_button::cross;
+				else if (button_press == pad_button::cross)
+					button_press = pad_button::circle;
+			}
+			if (button_press == pad_button::ps)
+				button_press = pad_button::circle;
+			const bool back = button_press == pad_button::circle;
 
 			switch (m_view)
 			{
 			case view::settings:
 			{
-				if (button_press == pad_button::ps)
-				{
-					leave_settings();
-					break;
-				}
-
 				if (m_settings->handle_button_press(button_press, is_auto_repeat, m_auto_repeat_ms_interval) == page_navigation::exit)
 				{
 					leave_settings();
@@ -285,6 +290,7 @@ namespace rsx
 				{
 					play_sound(sound_effect::cancel);
 					m_view = view::tiles;
+					m_notice.clear();
 					m_armed = false;
 					break;
 				}
@@ -296,6 +302,7 @@ namespace rsx
 					if (m_row > 0)
 						m_row--;
 					m_armed = false;
+					m_notice.clear();
 					play_sound(sound_effect::cursor);
 					break;
 				case pad_button::dpad_down:
@@ -303,6 +310,7 @@ namespace rsx
 					if (m_row + 1 < m_rows.size())
 						m_row++;
 					m_armed = false;
+					m_notice.clear();
 					play_sound(sound_effect::cursor);
 					break;
 				case pad_button::cross:
@@ -430,7 +438,7 @@ namespace rsx
 				std::vector<row> saves;
 				for (const auto& entry : fs::dir(dir))
 				{
-					if (!entry.is_directory || entry.name == "." || entry.name == ".." || !entry.name.starts_with(title_id))
+					if (!entry.is_directory || entry.is_symlink || entry.name == "." || entry.name == ".." || !entry.name.starts_with(title_id))
 						continue;
 
 					row r;
@@ -438,6 +446,8 @@ namespace rsx
 					r.is_dir = true;
 
 					const psf::registry sfo = psf::load_object(r.path + "/PARAM.SFO");
+					if (psf::get_string(sfo, "SAVEDATA_DIRECTORY") != vfs::unescape(entry.name))
+						continue;
 					std::string name{psf::get_string(sfo, "SUB_TITLE")};
 					if (name.empty())
 						name = std::string{psf::get_string(sfo, "TITLE")};
@@ -479,6 +489,13 @@ namespace rsx
 
 			if (m_view == view::load_state)
 			{
+				if (get_savestate_file(Emu.GetTitleID(), Emu.GetBoot(), r.state_index) != r.path ||
+					!is_savestate_compatible(r.path))
+				{
+					m_notice = "This state is missing or incompatible. The game is still paused.";
+					play_sound(sound_effect::dialog_error);
+					return;
+				}
 				play_sound(sound_effect::accept);
 				begin_close(after_close::load_state, r.state_index);
 				return;
@@ -492,7 +509,40 @@ namespace rsx
 				return;
 			}
 
-			const bool ok = r.is_dir ? fs::remove_all(r.path) : fs::remove_file(r.path);
+			// A save is a flat directory. Never descend into unrelated subdirectories
+			// or follow filesystem links when deleting a save from the menu.
+			bool ok = false;
+			if (!fs::is_symlink(r.path))
+			{
+				if (!r.is_dir)
+				{
+					ok = fs::remove_file(r.path);
+				}
+				else
+				{
+					const psf::registry sfo = psf::load_object(r.path + "/PARAM.SFO");
+					const std::string name = vfs::unescape(r.path.substr(r.path.find_last_of("/\\") + 1));
+					if (name.starts_with(Emu.GetTitleID()) && psf::get_string(sfo, "SAVEDATA_DIRECTORY") == name)
+					{
+						std::vector<std::string> files;
+						fs::dir folder(r.path);
+						bool flat = !!folder;
+						for (const auto& item : folder)
+						{
+							if (item.name == "." || item.name == "..")
+								continue;
+							if (item.is_directory || item.is_symlink)
+							{
+								flat = false;
+								break;
+							}
+							files.push_back(r.path + "/" + item.name);
+						}
+						ok = flat && !files.empty() && std::all_of(files.begin(), files.end(),
+							[](const std::string& file) { return fs::remove_file(file); }) && fs::remove_dir(r.path);
+					}
+				}
+			}
 			rsx_log.notice("Game menu: deleted '%s' (%s)", r.path, ok ? "ok" : fmt::format("error: %s", fs::g_tls_error));
 			m_notice = ok ? fmt::format("Deleted %s.", r.label) : fmt::format("Couldn't delete %s.", r.label);
 			play_sound(ok ? sound_effect::dialog_ok : sound_effect::dialog_error);
@@ -513,6 +563,7 @@ namespace rsx
 			{
 				m_settings->select_tab(2); // Audio, Video, Input...
 			}
+			m_notice.clear();
 			m_settings_before = g_cfg.to_string();
 			m_view = view::settings;
 		}
@@ -524,7 +575,12 @@ namespace rsx
 			{
 				rsx_log.notice("Game menu: saving the settings changed in the menu");
 				g_emu_callbacks.update_emu_settings();
-				g_emu_callbacks.save_emu_settings();
+				if (!g_emu_callbacks.save_emu_settings(m_settings_before))
+				{
+					rsx_log.error("Could not update the active settings profile");
+					play_sound(sound_effect::dialog_error);
+					m_notice = "Settings apply to this session only. The profile could not be updated.";
+				}
 			}
 
 			play_sound(sound_effect::cancel);
@@ -693,6 +749,9 @@ namespace rsx
 			add_text(m_compiled, static_cast<s16>(x + pad), static_cast<s16>(y + pad + title_h), card_w - 2 * pad, caption_h,
 				g_kraken_started_by_arcadia ? "ARCADIA / KRAKEN" : "KRAKEN", caption_pt, grey);
 
+			if (m_view == view::tiles && !m_notice.empty())
+				add_text(m_compiled, static_cast<s16>(x + pad), static_cast<s16>(y + card_h + gap), card_w - 2 * pad, 36, m_notice, detail_pt, white);
+
 			const s16 body_y = static_cast<s16>(y + header_h);
 			if (m_view == view::tiles)
 				build_tiles(m_compiled, static_cast<s16>(x + pad), body_y, card_w - 2 * pad);
@@ -768,7 +827,7 @@ namespace rsx
 						// Escape in the game window acts like B.
 						if (s_close_requested.exchange(false))
 						{
-							on_button_pressed(pad_button::circle, false);
+							on_button_pressed(pad_button::ps, false);
 						}
 						return true;
 					});

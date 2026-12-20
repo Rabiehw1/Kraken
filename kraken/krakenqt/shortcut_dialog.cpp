@@ -1,3 +1,4 @@
+// Modified by Kraken contributors on 2026-12-20 for Arcadia.
 #include "shortcut_dialog.h"
 #include "ui_shortcut_dialog.h"
 #include "shortcut_settings.h"
@@ -7,6 +8,8 @@
 #include <QPushButton>
 #include <QKeySequenceEdit>
 #include <QLabel>
+#include <QSignalBlocker>
+#include <QVariant>
 #include <QHBoxLayout>
 
 shortcut_dialog::shortcut_dialog(const std::shared_ptr<gui_settings> gui_settings, QWidget* parent)
@@ -41,6 +44,9 @@ shortcut_dialog::shortcut_dialog(const std::shared_ptr<gui_settings> gui_setting
 		key_sequence_edit->setMinimumWidth(label->sizeHint().width());
 		key_sequence_edit->setKeySequence(key_sequence);
 		key_sequence_edit->setClearButtonEnabled(true);
+		if (shortcut_key == gui::shortcuts::shortcut::gw_home_menu)
+			key_sequence_edit->setEnabled(false);
+		key_sequence_edit->setProperty("gameWindow", shortcut.handler_id == gui::shortcuts::shortcut_handler_id::game_window);
 
 		m_values[shortcut.name] = key_sequence.toString();
 
@@ -102,5 +108,15 @@ void shortcut_dialog::save()
 
 void shortcut_dialog::handle_change(const QKeySequence& keySequence)
 {
-	m_values[sender()->objectName()] = keySequence.toString();
+	auto* edit = qobject_cast<QKeySequenceEdit*>(sender());
+	if (!edit)
+		return;
+	if (edit->property("gameWindow").toBool() && QKeySequence(Qt::Key_Escape).matches(keySequence) != QKeySequence::NoMatch)
+	{
+		const QSignalBlocker block(edit);
+		edit->setKeySequence(QKeySequence::fromString(m_values.at(edit->objectName())));
+		edit->clearFocus();
+		return;
+	}
+	m_values[edit->objectName()] = keySequence.toString();
 }

@@ -1,3 +1,4 @@
+# Modified by Kraken contributors on 2026-12-20 for Arcadia.
 name: Kraken release
 
 # Every push to main becomes a release, tagged v<series>.<run number>
@@ -247,6 +248,40 @@ jobs:
             throw "$key missing from the catalogue"
           }
         }
+
+        if ($settings | Where-Object { $_.key -eq 'Pause Emulation During Home Menu' }) {
+          throw "The game menu always pauses"
+        }
+        $systemName = $settings | Where-Object { $_.key -eq 'System Name' }
+        if (!$systemName -or $systemName.default -ne '') { throw "System Name must be generated per profile" }
+
+        # Exercise the same paths, seed, log rotation and session writer Arcadia uses.
+        $root = Join-Path $env:RUNNER_TEMP 'Arcadia test 日本'
+        $data = Join-Path $root 'data'
+        $logs = Join-Path $root 'logs'
+        $disc = Join-Path $root 'Disc 1'
+        New-Item -ItemType Directory -Force -Path "$data/config", $logs | Out-Null
+        Set-Content -Encoding utf8NoBOM "$data/config/config.yml" -Value @(
+          'Video:', '  Renderer: Vulkan', 'Miscellaneous:', '  Start games in fullscreen mode: false'
+        )
+        foreach ($pass in 1,2) {
+          $argsList = "-config_path ""$data"" -logs_path ""$logs"" --testconfig --no-gui ""$disc\PS3_DISC.SFB"""
+          $p = Start-Process -FilePath ".\package\kraken.exe" -ArgumentList $argsList -RedirectStandardOutput "profile.txt" -WindowStyle Hidden -Wait -PassThru
+          if ($p.ExitCode -ne 0 -or (Get-Content 'profile.txt' -Raw) -notmatch 'Windowed') { throw "Incorrect config path on pass $pass" }
+          $session = Get-Content "$logs/last-session.json" -Raw | ConvertFrom-Json
+          if ($session.state -ne 'exited' -or $session.pid -ne $p.Id -or !$session.ended -or $session.game -ne $disc) {
+            throw "Incorrect session on pass $pass"
+          }
+          if (!(Test-Path "$logs/kraken.log")) { throw 'Current log missing' }
+        }
+        if (!(Test-Path "$logs/kraken.prev.log")) { throw 'Previous log missing' }
+        $p = Start-Process -FilePath ".\package\kraken.exe" -ArgumentList "-config_path ""$root\empty"" -logs_path ""$logs"" --testconfig" -WindowStyle Hidden -Wait -PassThru
+        $session = Get-Content "$logs/last-session.json" -Raw | ConvertFrom-Json
+        if ($p.ExitCode -eq 0 -or $session.pid -ne $p.Id -or $session.state -ne 'failed' -or !$session.detail) {
+          throw 'Missing configuration did not produce a failure report'
+        }
+        Write-Host 'Passed profile, session and log checks'
+        $global:LASTEXITCODE = 0
 
     - uses: actions/upload-artifact@v4
       with:
