@@ -239,6 +239,10 @@ jobs:
           if (-not $s.section -or -not $s.key -or -not $s.title -or -not $s.page) {
             throw "kraken.exe lists an incomplete setting: $($s | ConvertTo-Json -Compress)"
           }
+          if ($s.kind -in 'integer','number' -and
+              ($null -eq $s.min -or $null -eq $s.max -or $s.default -lt $s.min -or $s.default -gt $s.max)) {
+            throw "Invalid numeric range for $($s.section).$($s.key)"
+          }
           if ($s.kind -eq "enum" -and $s.choices -notcontains $s.default) {
             throw "$($s.section).$($s.key): default $($s.default) is not one of its choices"
           }
@@ -267,7 +271,13 @@ jobs:
         foreach ($pass in 1,2) {
           $argsList = "-config_path ""$data"" -logs_path ""$logs"" --testconfig --no-gui ""$disc\PS3_DISC.SFB"""
           $p = Start-Process -FilePath ".\package\kraken.exe" -ArgumentList $argsList -RedirectStandardOutput "profile.txt" -WindowStyle Hidden -Wait -PassThru
-          if ($p.ExitCode -ne 0 -or (Get-Content 'profile.txt' -Raw) -notmatch 'Windowed') { throw "Incorrect config path on pass $pass" }
+          $mode = Get-Content 'profile.txt' -Raw
+          Write-Host "Profile check $pass returned $($p.ExitCode) ($mode)"
+          if ($p.ExitCode -ne 0 -or $mode -notmatch 'Windowed') {
+            if (Test-Path "$logs/last-session.json") { Get-Content "$logs/last-session.json" }
+            throw "Incorrect config path on pass $pass"
+          }
+          if (!(Test-Path "$data/Kraken.buf")) { throw 'Instance lock used the wrong data folder' }
           $session = Get-Content "$logs/last-session.json" -Raw | ConvertFrom-Json
           if ($session.state -ne 'exited' -or $session.pid -ne $p.Id -or !$session.ended -or $session.game -ne $disc) {
             throw "Incorrect session on pass $pass"

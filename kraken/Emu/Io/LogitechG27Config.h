@@ -1,3 +1,4 @@
+// Modified by Kraken contributors on 2026-12-20 for Arcadia.
 #pragma once
 
 #include "Utilities/Config.h"
@@ -125,14 +126,14 @@ public:
 
 	cfg::_bool enabled{this, "enabled", false};
 
-	emulated_logitech_g27_config();
+	emulated_logitech_g27_config() = default;
 
 	bool load();
 	void save(bool lock_mutex = true);
 	void reset();
 
 private:
-	const std::string m_path;
+	static std::string config_path();
 };
 
 extern emulated_logitech_g27_config g_cfg_logitech_g27;

@@ -1,3 +1,4 @@
+// Modified by Kraken contributors on 2026-12-20 for Arcadia.
 #include "stdafx.h"
 #include "camera_config.h"
 #include <charconv>
@@ -6,14 +7,15 @@ LOG_CHANNEL(camera_log, "Camera");
 
 cfg_camera g_cfg_camera;
 
-cfg_camera::cfg_camera()
-	: cfg::node()
-	, path(fs::get_config_dir(true) + "camera.yml")
+// Resolve this after Arcadia has supplied its data directory.
+std::string cfg_camera::config_path()
 {
+	return fs::get_config_dir(true) + "camera.yml";
 }
 
 bool cfg_camera::load()
 {
+	const auto path = config_path();
 	camera_log.notice("Loading camera config from '%s'", path);
 
 	if (fs::file cfg_file{ path, fs::read })
@@ -28,6 +30,7 @@ bool cfg_camera::load()
 
 void cfg_camera::save() const
 {
+	const auto path = config_path();
 	camera_log.notice("Saving camera config to '%s'", path);
 
 	if (!cfg::node::save(path))

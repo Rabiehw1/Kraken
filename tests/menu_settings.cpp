@@ -25,5 +25,19 @@ int main()
 	const auto original = invalid;
 	if (menu_settings::update(invalid, before, after) || invalid != original)
 		return 4;
+	// Save explicitly, then restore the opening values before closing the menu.
+	if (!menu_settings::update(profile, after, before) || YAML::Load(profile)["Audio"]["Master Volume"].as<int>() != 100)
+		return 5;
+	for (std::string ambiguous : {"Audio:\n  Master Volume: 100\n  Master Volume: 80\n",
+		"Other: &a\n  Master Volume: 100\nAudio: *a\n", "Audio: &a\n  Master Volume: 100\nOther: *a\n"})
+	{
+		const auto copy = ambiguous;
+		if (menu_settings::update(ambiguous, before, after) || ambiguous != copy)
+			return 6;
+	}
+	std::string quoted = "\xEF\xBB\xBFVideo:\n  Name: \"A # B\" # display\n";
+	if (!menu_settings::update(quoted, "Video:\n  Name: A\n", "Video:\n  Name: B\n") ||
+		quoted != "\xEF\xBB\xBFVideo:\n  Name: B # display\n")
+		return 7;
 	std::cout << "Menu profile checks passed.\n";
 }

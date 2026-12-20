@@ -28,6 +28,19 @@ namespace menu_settings
 				return false;
 
 			const auto& key = keys[i];
+			// Never patch a duplicate key, alias or anchored subtree. Its byte
+			// position could be shared with another setting.
+			bool found = false;
+			for (const auto& entry : parent)
+			{
+				if (!entry.first.IsScalar() || entry.first.Scalar() != key)
+					continue;
+				const auto mark = entry.second.Mark();
+				if (found || mark.pos < entry.first.Mark().pos || mark.pos < 0 ||
+					static_cast<std::size_t>(mark.pos) >= text.size() || text[mark.pos] == '&')
+					return false;
+				found = true;
+			}
 			const YAML::Node item = static_cast<const YAML::Node&>(parent)[key];
 			const std::string literal = YAML::Dump(value);
 			if (!item.IsDefined())
@@ -64,9 +77,27 @@ namespace menu_settings
 			auto end = text.find_first_of("\r\n", start);
 			if (end == text.npos)
 				end = text.size();
-			const auto comment = text.find_first_of("#", start);
-			if (comment < end && comment > start && (text[comment - 1] == ' ' || text[comment - 1] == '\t'))
+			if (text[start] == '"' || text[start] == '\'')
+			{
+				// Keep # characters inside quotes, even when preceded by spaces.
+				for (auto j = start + 1; j < end; ++j)
+				{
+					if (text[j] == '\\' && text[start] == '"')
+						++j;
+					else if (text[j] == text[start])
+					{
+						if (text[j] == '\'' && j + 1 < end && text[j + 1] == '\'')
+							++j;
+						else
+							end = j + 1;
+					}
+				}
+			}
+			else if (const auto comment = text.find_first_of("#", start); comment < end && comment > start &&
+				(text[comment - 1] == ' ' || text[comment - 1] == '\t'))
+			{
 				end = comment;
+			}
 			while (end > start && (text[end - 1] == ' ' || text[end - 1] == '\t'))
 				--end;
 			const YAML::Node scalar = YAML::Load(text.substr(start, end - start));
@@ -111,10 +142,12 @@ namespace menu_settings
 		try
 		{
 			path keys;
-			auto result = profile;
+			// yaml-cpp reports byte offsets after the optional UTF-8 BOM.
+			const std::size_t bom = profile.starts_with("\xEF\xBB\xBF") ? 3 : 0;
+			auto result = profile.substr(bom);
 			if (!apply_changes(result, YAML::Load(before), YAML::Load(after), keys))
 				return false;
-			profile.swap(result);
+			profile.replace(bom, profile.npos, result);
 			return true;
 		}
 		catch (const YAML::Exception&)

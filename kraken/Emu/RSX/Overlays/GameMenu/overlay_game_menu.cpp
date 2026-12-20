@@ -558,24 +558,26 @@ namespace rsx
 
 		void game_menu_dialog::open_settings(bool controllers)
 		{
+			// The same snapshot backs Discard, explicit Save and leaving the menu.
+			g_backup_cfg.from_string(g_cfg.to_string());
 			m_settings = std::make_shared<home_menu_settings>(20, 85, virtual_width - 2 * 20, 540, false, nullptr);
 			if (controllers)
 			{
 				m_settings->select_tab(2); // Audio, Video, Input...
 			}
 			m_notice.clear();
-			m_settings_before = g_cfg.to_string();
 			m_view = view::settings;
 		}
 
 		void game_menu_dialog::leave_settings()
 		{
-			// Arcadia reads config.yml, so every change is written as the player leaves.
-			if (g_cfg.to_string() != m_settings_before)
+			// A manual save may have changed the baseline since the menu opened.
+			const std::string saved = g_backup_cfg.to_string();
+			if (g_cfg.to_string() != saved)
 			{
 				rsx_log.notice("Game menu: saving the settings changed in the menu");
 				g_emu_callbacks.update_emu_settings();
-				if (!g_emu_callbacks.save_emu_settings(m_settings_before))
+				if (!g_emu_callbacks.save_emu_settings(saved))
 				{
 					rsx_log.error("Could not update the active settings profile");
 					play_sound(sound_effect::dialog_error);

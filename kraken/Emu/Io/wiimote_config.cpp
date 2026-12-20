@@ -1,3 +1,4 @@
+// Modified by Kraken contributors on 2026-12-20 for Arcadia.
 #include "stdafx.h"
 #include "wiimote_config.h"
 #include "Utilities/File.h"
@@ -34,14 +35,15 @@ cfg_wiimote& get_wiimote_config()
 	return instance;
 }
 
-cfg_wiimote::cfg_wiimote()
-	: cfg::node()
-	, path(fs::get_config_dir(true) + "wiimote.yml")
+// Resolve this after Arcadia has supplied its data directory.
+std::string cfg_wiimote::config_path()
 {
+	return fs::get_config_dir(true) + "wiimote.yml";
 }
 
 bool cfg_wiimote::load()
 {
+	const auto path = config_path();
 	if (fs::file f{path, fs::read})
 	{
 		return cfg::node::from_string(f.to_string());
@@ -51,6 +53,7 @@ bool cfg_wiimote::load()
 
 void cfg_wiimote::save() const
 {
+	const auto path = config_path();
 	if (!cfg::node::save(path))
 	{
 		wiimote_log.error("Failed to save wiimote config to '%s'", path);

@@ -1,3 +1,4 @@
+// Modified by Kraken contributors on 2026-12-20 for Arcadia.
 #include "stdafx.h"
 #include "rb3drums_config.h"
 
@@ -5,14 +6,15 @@ LOG_CHANNEL(cfg_log, "CFG");
 
 cfg_rb3drums g_cfg_rb3drums;
 
-cfg_rb3drums::cfg_rb3drums()
-	: cfg::node()
-	, path(fs::get_config_dir(true) + "rb3drums.yml")
+// Resolve this after Arcadia has supplied its data directory.
+std::string cfg_rb3drums::config_path()
 {
+	return fs::get_config_dir(true) + "rb3drums.yml";
 }
 
 bool cfg_rb3drums::load()
 {
+	const auto path = config_path();
 	cfg_log.notice("Loading rb3drums config from '%s'", path);
 
 	if (fs::file cfg_file{path, fs::read})
@@ -28,6 +30,7 @@ bool cfg_rb3drums::load()
 
 void cfg_rb3drums::save()
 {
+	const auto path = config_path();
 	cfg_log.notice("Saving rb3drums config to '%s'", path);
 
 	if (!cfg::node::save(path))

@@ -1,23 +1,27 @@
+// Modified by Kraken contributors on 2026-12-20 for Arcadia.
 #include "stdafx.h"
 #include "mouse_config.h"
 #include "MouseHandler.h"
 #include "Utilities/File.h"
 
-mouse_config::mouse_config()
-	: cfg_name(fs::get_config_dir(true) + "config_mouse.yml")
+// Resolve this after Arcadia has supplied its data directory.
+std::string mouse_config::config_path()
 {
+	return fs::get_config_dir(true) + "config_mouse.yml";
 }
 
 bool mouse_config::exist() const
 {
-	return fs::is_file(cfg_name);
+	const auto path = config_path();
+	return fs::is_file(path);
 }
 
 bool mouse_config::load()
 {
+	const auto path = config_path();
 	g_cfg_mouse.from_default();
 
-	if (fs::file cfg_file{cfg_name, fs::read})
+	if (fs::file cfg_file{path, fs::read})
 	{
 		if (const std::string content = cfg_file.to_string(); !content.empty())
 		{
@@ -30,7 +34,8 @@ bool mouse_config::load()
 
 void mouse_config::save()
 {
-	fs::pending_file file(cfg_name);
+	const auto path = config_path();
+	fs::pending_file file(path);
 
 	if (file.file)
 	{

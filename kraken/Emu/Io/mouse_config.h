@@ -1,3 +1,4 @@
+// Modified by Kraken contributors on 2026-12-20 for Arcadia.
 #pragma once
 
 #include "Utilities/Config.h"
@@ -5,9 +6,9 @@
 // For simplicity's sake, there is only one config instead of 127 for MAX_MICE
 struct mouse_config final : cfg::node
 {
-	mouse_config();
+	mouse_config() = default;
 
-	const std::string cfg_name;
+	static std::string config_path();
 
 	cfg::string mouse_button_1{ this, "Button 1", "Mouse Left", true };
 	cfg::string mouse_button_2{ this, "Button 2", "Mouse Right", true };

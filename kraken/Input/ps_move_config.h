@@ -1,3 +1,4 @@
+// Modified by Kraken contributors on 2026-12-20 for Arcadia.
 #pragma once
 
 #include "Utilities/Config.h"
@@ -22,7 +23,7 @@ struct cfg_ps_move final : cfg::node
 
 struct cfg_ps_moves final : cfg::node
 {
-	cfg_ps_moves();
+	cfg_ps_moves() = default;
 
 	cfg_ps_move move1{ this, "PS Move 1" };
 	cfg_ps_move move2{ this, "PS Move 2" };
@@ -35,7 +36,7 @@ struct cfg_ps_moves final : cfg::node
 
 	std::array<cfg_ps_move*, 4> move{ &move1, &move2, &move3, &move4 };
 
-	const std::string path;
+	static std::string config_path();
 
 	bool load();
 	void save() const;

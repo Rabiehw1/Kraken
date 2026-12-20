@@ -2638,24 +2638,31 @@ const std::string& fs::get_resources_dir()
 
 namespace
 {
-	// Kraken: Arcadia's -config_path and -logs_path (kraken/arcadia_session.cpp)
-	std::string& data_dir_override()
+	// Resolve command-line paths independently of any fallback cached before main.
+	struct folder_overrides
 	{
-		static std::string s_dir;
-		return s_dir;
-	}
+		std::string data, config, cache, logs;
+	};
 
-	std::string& log_dir_override()
+	folder_overrides& overrides()
 	{
-		static std::string s_dir;
-		return s_dir;
+		static folder_overrides dirs;
+		return dirs;
 	}
 }
 
 void fs::set_folder_overrides(const std::string& data_dir, const std::string& log_dir)
 {
-	data_dir_override() = data_dir;
-	log_dir_override() = log_dir;
+	auto& dirs = overrides();
+	dirs.data = data_dir;
+	dirs.logs = log_dir;
+#ifdef _WIN32
+	dirs.config = data_dir + "config/";
+	dirs.cache = data_dir;
+#else
+	dirs.config = data_dir;
+	dirs.cache = data_dir + "cache/";
+#endif
 }
 
 const std::string& fs::get_config_dir([[maybe_unused]] bool get_config_subdirectory)
@@ -2663,15 +2670,13 @@ const std::string& fs::get_config_dir([[maybe_unused]] bool get_config_subdirect
 #ifdef ANDROID
 	return g_android_config_dir;
 #else
-	// Use magic static
+	const auto& dirs = overrides();
+	if (!dirs.data.empty())
+		return get_config_subdirectory ? dirs.config : dirs.data;
+
 	static const std::string s_dir = []
 	{
 		std::string dir;
-
-		if (!data_dir_override().empty())
-		{
-			return data_dir_override();
-		}
 
 		// Check if a portable directory exists.
 		std::string portable_dir = get_executable_dir() + "/portable/";
@@ -2772,6 +2777,9 @@ const std::string& fs::get_cache_dir()
 #ifdef ANDROID
 	return g_android_cache_dir;
 #else
+	if (!overrides().data.empty())
+		return overrides().cache;
+
 	static const std::string s_dir = []
 	{
 		std::string dir;
@@ -2779,11 +2787,6 @@ const std::string& fs::get_cache_dir()
 #ifdef _WIN32
 		dir = get_config_dir();
 #else
-		if (!data_dir_override().empty())
-		{
-			return data_dir_override() + "cache/";
-		}
-
 
 #ifdef __APPLE__
 		if (const char* home = ::getenv("HOME"))
@@ -2816,9 +2819,9 @@ const std::string& fs::get_cache_dir()
 
 const std::string& fs::get_log_dir()
 {
-	if (!log_dir_override().empty())
+	if (!overrides().logs.empty())
 	{
-		return log_dir_override();
+		return overrides().logs;
 	}
 
 #ifdef _WIN32

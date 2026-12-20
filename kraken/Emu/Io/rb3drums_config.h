@@ -1,10 +1,11 @@
+// Modified by Kraken contributors on 2026-12-20 for Arcadia.
 #pragma once
 
 #include "Utilities/Config.h"
 
 struct cfg_rb3drums final : cfg::node
 {
-	cfg_rb3drums();
+	cfg_rb3drums() = default;
 	bool load();
 	void save();
 
@@ -21,7 +22,7 @@ struct cfg_rb3drums final : cfg::node
 	cfg::uint<0, 127> midi_cc_threshold{this, "Midi CC threshold", 64, true};
 	cfg::_bool midi_cc_invert_threshold{this, "Midi CC invert threshold", false, true};
 
-	const std::string path;
+	static std::string config_path();
 
 	atomic_t<bool> reload_requested = false;
 };

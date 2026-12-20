@@ -28,6 +28,8 @@ namespace rsx
 
 		void home_menu_settings::add_page(home_menu::fa_icon icon, std::shared_ptr<home_menu_page> page)
 		{
+			// Tabs have independent navigation, but Save and Discard affect the whole profile.
+			page->m_config_changed = m_config_changed;
 			auto panel = std::static_pointer_cast<overlay_element>(page);
 			page->on_deactivate();
 			page->hide_prompt_buttons();

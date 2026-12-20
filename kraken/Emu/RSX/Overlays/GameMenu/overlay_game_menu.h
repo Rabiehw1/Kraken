@@ -1,3 +1,4 @@
+// Modified by Kraken contributors on 2026-12-20 for Arcadia.
 // Kraken contributors, 2026. GPL-2.0-only, like the rest of Kraken (LICENSE).
 #pragma once
 
@@ -92,7 +93,6 @@ namespace rsx
 			std::string m_notice;
 
 			std::shared_ptr<home_menu_settings> m_settings;
-			std::string m_settings_before;
 
 			bool m_dirty = true;
 			bool m_closing = false;

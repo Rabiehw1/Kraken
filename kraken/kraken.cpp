@@ -736,10 +736,13 @@ int run_kraken(int argc, char** argv)
 	// Check the packaged launcher path without opening a window or booting a game.
 	if (find_arg("testconfig", qt_argv) != -1)
 	{
-		const fs::file profile(fs::get_config_dir(true) + "config.yml", fs::read);
+		const std::string path = fs::get_config_dir(true) + "config.yml";
+		const fs::file profile(path, fs::read);
 		if (!profile || !g_cfg.from_string(profile.to_string()))
 		{
-			arcadia::session_failed("Could not read config/config.yml.");
+			const std::string message = std::string(profile ? "Invalid YAML in " : "Could not open ") + path;
+			arcadia::print_out(message);
+			arcadia::session_failed(message);
 			return EXIT_FAILURE;
 		}
 

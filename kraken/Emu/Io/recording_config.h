@@ -1,10 +1,11 @@
+// Modified by Kraken contributors on 2026-12-20 for Arcadia.
 #pragma once
 
 #include "Utilities/Config.h"
 
 struct cfg_recording final : cfg::node
 {
-	cfg_recording();
+	cfg_recording() = default;
 	bool load();
 	void save() const;
 
@@ -34,7 +35,7 @@ struct cfg_recording final : cfg::node
 
 	} audio{ this };
 
-	const std::string path;
+	static std::string config_path();
 };
 
 extern cfg_recording g_cfg_recording;

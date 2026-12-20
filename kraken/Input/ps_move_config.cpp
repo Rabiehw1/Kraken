@@ -1,3 +1,4 @@
+// Modified by Kraken contributors on 2026-12-20 for Arcadia.
 #include "stdafx.h"
 #include "ps_move_config.h"
 
@@ -5,14 +6,15 @@ LOG_CHANNEL(ps_move);
 
 cfg_ps_moves g_cfg_move;
 
-cfg_ps_moves::cfg_ps_moves()
-	: cfg::node()
-	, path(fs::get_config_dir(true) + "ps_move.yml")
+// Resolve this after Arcadia has supplied its data directory.
+std::string cfg_ps_moves::config_path()
 {
+	return fs::get_config_dir(true) + "ps_move.yml";
 }
 
 bool cfg_ps_moves::load()
 {
+	const auto path = config_path();
 	ps_move.notice("Loading PS Move config from '%s'", path);
 
 	if (fs::file cfg_file{ path, fs::read })
@@ -27,6 +29,7 @@ bool cfg_ps_moves::load()
 
 void cfg_ps_moves::save() const
 {
+	const auto path = config_path();
 	ps_move.notice("Saving PS Move config to '%s'", path);
 
 	if (!cfg::node::save(path))

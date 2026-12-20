@@ -1,3 +1,4 @@
+// Modified by Kraken contributors on 2026-12-20 for Arcadia.
 #pragma once
 
 #include "Utilities/Config.h"
@@ -5,7 +6,7 @@
 
 struct cfg_wiimote : cfg::node
 {
-	cfg_wiimote();
+	cfg_wiimote() = default;
 	bool load();
 	void save() const;
 
@@ -29,7 +30,7 @@ struct cfg_wiimote : cfg::node
 		cfg::_enum<wiimote_button> b2_alt{ this, "B2_Alt", wiimote_button::Down };
 	} guncon_mapping{ this };
 
-	const std::string path;
+	static std::string config_path();
 };
 
 cfg_wiimote& get_wiimote_config();

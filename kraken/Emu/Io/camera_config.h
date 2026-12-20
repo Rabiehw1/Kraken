@@ -1,10 +1,11 @@
+// Modified by Kraken contributors on 2026-12-20 for Arcadia.
 #pragma once
 
 #include "Utilities/Config.h"
 
 struct cfg_camera final : cfg::node
 {
-	cfg_camera();
+	cfg_camera() = default;
 	bool load();
 	void save() const;
 
@@ -26,7 +27,7 @@ struct cfg_camera final : cfg::node
 	camera_setting get_camera_setting(std::string_view handler, std::string_view camera, bool& success);
 	void set_camera_setting(std::string_view handler, std::string_view camera, const camera_setting& setting);
 
-	const std::string path;
+	static std::string config_path();
 
 	cfg::map_entry cameras{ this, "Cameras" }; // <handler-camera>: <width>,<height>,<min_fps>,<max_fps>,<format>,<colorspace>
 };

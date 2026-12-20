@@ -73,7 +73,7 @@ namespace
 
 		void entry(const cfg::_base& e, const std::vector<std::string_view>& path)
 		{
-			std::string kind, def, choices = "[]", hint;
+			std::string kind, def, choices = "[]", hint, bounds;
 			// The Arcadia card always pauses. The old home-menu preference has no effect.
 			if (e.get_name() == "Pause Emulation During Home Menu")
 				return;
@@ -96,7 +96,15 @@ namespace
 				if (!is_number(def))
 					return;
 				if (range.size() == 2)
-					hint = fmt::format("From %s to %s.", floating ? trim_float(range[0]) : range[0], floating ? trim_float(range[1]) : range[1]);
+				{
+					const auto lo = floating ? trim_float(range[0]) : range[0];
+					const auto hi = floating ? trim_float(range[1]) : range[1];
+					if (is_number(lo) && is_number(hi))
+					{
+						hint = fmt::format("From %s to %s.", lo, hi);
+						bounds = fmt::format(", \"min\": %s, \"max\": %s", lo, hi);
+					}
+				}
 				break;
 			}
 			case cfg::type::_enum:
@@ -150,9 +158,9 @@ namespace
 			hint = hint.empty() ? when : hint + " " + when;
 
 			out += count++ ? ",\n" : "[\n";
-			out += fmt::format("{\"section\": %s, \"key\": %s, \"kind\": \"%s\", \"default\": %s, \"choices\": %s, "
+			out += fmt::format("{\"section\": %s, \"key\": %s, \"kind\": \"%s\", \"default\": %s, \"choices\": %s%s, "
 				"\"title\": %s, \"page\": %s, \"group\": %s, \"hint\": %s}",
-				json_string(section), json_string(e.get_name()), kind, def, choices,
+				json_string(section), json_string(e.get_name()), kind, def, choices, bounds,
 				json_string(e.get_name()), json_string(path.empty() ? std::string_view{} : path[0]), json_string(group), json_string(hint));
 		}
 
