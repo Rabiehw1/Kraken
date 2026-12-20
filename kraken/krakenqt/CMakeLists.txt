@@ -198,7 +198,8 @@ if(TARGET 3rdparty_openxr)
 endif()
 
 if(WIN32)
-    target_sources(kraken_ui PRIVATE "../windows.qrc")
+    target_sources(kraken_ui PRIVATE "../windows.qrc" ../ArcadiaStartup.cpp ../ArcadiaStartup.h)
+    target_link_libraries(kraken_ui PRIVATE mfuuid ole32 winmm xinput9_1_0)
     set_source_files_properties("../windows.qrc" PROPERTIES 
         RCC_OPTIONS "--include;${CMAKE_CURRENT_SOURCE_DIR}/../qt/etc/qt.conf"
     )

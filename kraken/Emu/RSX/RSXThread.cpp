@@ -1,6 +1,7 @@
 // Modified by Kraken contributors on 2026-12-20 for Kraken's name.
 #include "stdafx.h"
 #include "RSXThread.h"
+#include "Emu/emu_callbacks.h"
 
 #include "Capture/rsx_capture.h"
 #include "Common/surface_store.h"
@@ -778,9 +779,17 @@ namespace rsx
 
 		if (Emu.IsStarting())
 		{
-			Emu.CallFromMainThread([]
+			Emu.CallFromMainThread([id = Emu.GetEmulationIdentifier()]
 			{
-				Emu.RunPPU();
+				auto start = [id]
+				{
+					if (Emu.IsStarting() && id == Emu.GetEmulationIdentifier())
+						Emu.RunPPU();
+				};
+				if (g_emu_callbacks.before_game_start)
+					g_emu_callbacks.before_game_start(start);
+				else
+					start();
 			});
 		}
 

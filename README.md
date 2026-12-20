@@ -71,6 +71,21 @@ Kraken contains no Sony firmware, system software or keys. It needs all three fr
 - `--list-settings` prints every setting of `config.yml` as JSON (the catalogue Arcadia reads) and
   exits.
 
+## Windows game opening
+
+Arcadia plays four seconds of Power On followed by the five-second Kraken opening
+in the game window. A direct interactive command-line game launch plays only the
+Kraken opening. Opening settings or starting without a game skips both videos.
+
+Release the launch button, then press **Start**, **A** or **Escape** to skip.
+The game can initialize during playback. It receives control after the sound
+stops and the buttons are released. The emulator writes timing events to
+`startup.log` in the logs folder.
+
+The Windows package includes `data/arcadia-startup-v1` and `data/kraken.mp4`.
+With the console clip missing, Arcadia's Power On plays on its own. If the
+delegated movie is missing or decoding fails, startup continues without it.
+
 ## Game menu
 
 Press **Guide** (the PS button) or **Escape** to pause the game and open the game menu, Arcadia's
