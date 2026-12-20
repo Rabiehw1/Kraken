@@ -1,5 +1,7 @@
 // Modified by Kraken contributors on 2026-12-20 for Kraken's name.
+// Modified by Kraken contributors on 2026-12-20 for Arcadia TV.
 #include "gs_frame.h"
+#include "../arcadia_tv.h"
 #include "gui_settings.h"
 
 #include "Utilities/Config.h"
@@ -725,7 +727,7 @@ void gs_frame::show()
 	{
 		QWindow::show();
 
-		if (g_cfg.misc.start_fullscreen || m_start_games_fullscreen)
+		if (arcadia_tv::active() || g_cfg.misc.start_fullscreen || m_start_games_fullscreen)
 		{
 			setVisibility(FullScreen);
 		}

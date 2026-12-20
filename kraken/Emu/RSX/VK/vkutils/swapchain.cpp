@@ -1,6 +1,8 @@
 // Modified by Kraken contributors on 2026-12-20 for Kraken's name.
 #include "stdafx.h"
+// Modified by Kraken contributors on 2026-12-20 for Arcadia TV.
 #include "swapchain.h"
+#include "../../../../arcadia_tv.h"
 #include "Emu/system_config.h"
 
 namespace vk
@@ -151,7 +153,7 @@ namespace vk
 	std::pair<VkSurfaceCapabilitiesKHR, bool> swapchain_WSI::init_surface_capabilities()
 	{
 #ifdef _WIN32
-		if (g_cfg.video.vk.exclusive_fullscreen_mode != vk_exclusive_fs_mode::unspecified && dev.get_surface_capabilities_2_support())
+		if ((arcadia_tv::active() || g_cfg.video.vk.exclusive_fullscreen_mode != vk_exclusive_fs_mode::unspecified) && dev.get_surface_capabilities_2_support())
 		{
 			HMONITOR hmonitor = MonitorFromWindow(window_handle, MONITOR_DEFAULTTOPRIMARY);
 			if (hmonitor)
@@ -312,7 +314,7 @@ namespace vk
 		VkSurfaceFullScreenExclusiveInfoEXT full_screen_exclusive_info = {};
 		if (should_specify_exclusive_full_screen_mode)
 		{
-			vk_exclusive_fs_mode fs_mode = g_cfg.video.vk.exclusive_fullscreen_mode;
+			vk_exclusive_fs_mode fs_mode = arcadia_tv::active() ? vk_exclusive_fs_mode::disable : g_cfg.video.vk.exclusive_fullscreen_mode;
 			ensure(fs_mode == vk_exclusive_fs_mode::enable || fs_mode == vk_exclusive_fs_mode::disable);
 
 			full_screen_exclusive_info.sType = VK_STRUCTURE_TYPE_SURFACE_FULL_SCREEN_EXCLUSIVE_INFO_EXT;

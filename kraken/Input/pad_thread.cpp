@@ -1,6 +1,8 @@
 // Modified by Kraken contributors on 2026-12-20 for Arcadia.
 #include "stdafx.h"
+// Modified by Kraken contributors on 2026-12-20 for Arcadia TV.
 #include "pad_thread.h"
+#include "../arcadia_tv.h"
 #include "product_info.h"
 #include "ds3_pad_handler.h"
 #include "ds4_pad_handler.h"
@@ -704,6 +706,8 @@ void pad_thread::operator()()
 		// Kraken: Escape in the game window while the game menu is open closes it (or goes back a page)
 		if (m_home_menu_open)
 		{
+			// Stream loss is idempotent, unlike a second Home press.
+			arcadia_tv::take_pause();
 			if (pad::g_home_menu_requested.exchange(false))
 			{
 				rsx::overlays::game_menu_dialog::s_close_requested = true;
@@ -747,7 +751,8 @@ void pad_thread::operator()()
 			}
 
 			// Make sure we call this function only once per button press
-			const bool menu_requested = pad::g_home_menu_requested.exchange(false);
+			const bool tv_pause = arcadia_tv::take_pause();
+			const bool menu_requested = pad::g_home_menu_requested.exchange(false) || tv_pause;
 			if ((ps_button_pressed && !m_ps_button_pressed) || menu_requested)
 			{
 				open_home_menu();
