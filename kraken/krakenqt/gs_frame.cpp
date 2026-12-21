@@ -28,6 +28,8 @@
 #include "Input/pad_thread.h"
 
 #include <QApplication>
+#include <QTimer>
+#include "private_tv/session.h"
 #include <QDateTime>
 #include <QKeyEvent>
 #include <QMessageBox>
@@ -725,6 +727,20 @@ void gs_frame::show()
 {
 	Emu.CallFromMainThread([this]()
 	{
+		if (tv5::enabled()) {
+			if (!property("privateTV").toBool()) {
+				setProperty("privateTV",true);
+				setFlags(Qt::Window | Qt::FramelessWindowHint | Qt::WindowDoesNotAcceptFocus);
+				auto *timer = new QTimer(this);
+				connect(timer,&QTimer::timeout,this,[this] {
+					if (isVisible() && !tv5::fit(reinterpret_cast<HWND>(winId()))) close();
+				});
+				timer->start(150);
+			}
+			QWindow::show();
+			tv5::fit(reinterpret_cast<HWND>(winId()));
+			return;
+		}
 		QWindow::show();
 
 		if (arcadia_tv::active() || g_cfg.misc.start_fullscreen || m_start_games_fullscreen)

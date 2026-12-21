@@ -1,5 +1,6 @@
 // Modified by Kraken contributors on 2026-12-20 for Arcadia and for Kraken's name.
 #include "stdafx.h"
+#include "private_tv/audio.h"
 #include "main_application.h"
 #include "display_sleep_control.h"
 #include "gamemode_control.h"
@@ -266,6 +267,7 @@ void main_application::create_callbacks()
 
 	g_emu_callbacks.get_audio = []() -> std::shared_ptr<AudioBackend>
 	{
+		if (tv5::enabled()) return std::make_shared<PrivateAudio>();
 		std::shared_ptr<AudioBackend> result;
 		switch (g_cfg.audio.renderer.get())
 		{

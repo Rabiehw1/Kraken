@@ -2,6 +2,7 @@
 #ifdef HAVE_SDL3
 
 #include "stdafx.h"
+#include "private_tv/tv_pad.h"
 #include "sdl_pad_handler.h"
 #include "sdl_instance.h"
 #include "Emu/system_utils.hpp"
@@ -216,6 +217,7 @@ void sdl_pad_handler::process()
 SDLDevice::sdl_info sdl_pad_handler::get_sdl_info(SDL_JoystickID id)
 {
 	SDLDevice::sdl_info info{};
+	if (SDL_getenv("ARCADIA_PRIVATE_TV") && !tv_pad::allow(id)) return {};
 	info.gamepad = SDL_OpenGamepad(id);
 
 	if (!info.gamepad)
@@ -226,7 +228,7 @@ SDLDevice::sdl_info sdl_pad_handler::get_sdl_info(SDL_JoystickID id)
 
 	if (const char* name = SDL_GetGamepadName(info.gamepad))
 	{
-		info.name = name;
+		info.name = SDL_getenv("ARCADIA_PRIVATE_TV") ? "Helios" : name;
 	}
 
 	if (const char* path = SDL_GetGamepadPath(info.gamepad))
@@ -424,7 +426,7 @@ std::shared_ptr<SDLDevice> sdl_pad_handler::get_device_by_gamepad(SDL_Gamepad* g
 	if (!gamepad)
 		return nullptr;
 
-	const char* name = SDL_GetGamepadName(gamepad);
+	const char* name = SDL_getenv("ARCADIA_PRIVATE_TV") ? "Helios" : SDL_GetGamepadName(gamepad);
 	const char* path = SDL_GetGamepadPath(gamepad);
 	const char* serial = SDL_GetGamepadSerial(gamepad);
 
@@ -535,6 +537,7 @@ PadHandlerBase::connection sdl_pad_handler::update_connection(const std::shared_
 		for (int i = 0; i < count; i++)
 		{
 			// Get game pad (open/close is ref-counted, so we need to close after use)
+			if (SDL_getenv("ARCADIA_PRIVATE_TV") && !tv_pad::allow(gamepads[i])) continue;
 			SDL_Gamepad* gamepad = SDL_OpenGamepad(gamepads[i]);
 			if (!gamepad)
 			{

@@ -107,6 +107,7 @@ bool sdl_instance::initialize_impl()
 	set_hint(SDL_HINT_JOYSTICK_HIDAPI_LG4FF, "0");
 #endif
 
+	if (SDL_getenv("ARCADIA_PRIVATE_TV")) SDL_SetHintWithPriority(SDL_HINT_JOYSTICK_ALLOW_BACKGROUND_EVENTS,"1",SDL_HINT_OVERRIDE);
 	if (!SDL_Init(SDL_INIT_GAMEPAD | SDL_INIT_HAPTIC | SDL_INIT_CAMERA))
 	{
 		sdl_log.error("Could not initialize! SDL Error: %s", SDL_GetError());

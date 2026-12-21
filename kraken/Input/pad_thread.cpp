@@ -1,5 +1,6 @@
 // Modified by Kraken contributors on 2026-12-20 for Arcadia.
 #include "stdafx.h"
+#include <cstdlib>
 // Modified by Kraken contributors on 2026-12-20 for Arcadia TV.
 #include "pad_thread.h"
 #include "../arcadia_tv.h"
@@ -179,6 +180,10 @@ void pad_thread::Init()
 		cfg_player* cfg = g_cfg_input.player[i];
 		std::shared_ptr<PadHandlerBase> cur_pad_handler;
 
+		if (std::getenv("ARCADIA_PRIVATE_TV")) {
+			cfg->handler.from_string(i == 0 ? "SDL" : "Null");
+			if (i == 0) cfg->device.from_string("Helios 1");
+		}
 		const pad_handler handler_type = pad_settings[i].is_ldd_pad ? pad_handler::null : cfg->handler.get();
 
 		if (m_handlers.contains(handler_type))
