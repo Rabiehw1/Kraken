@@ -1,0 +1,50 @@
+# Modified by Kraken contributors, 2026-12-20.
+name: Windows opening checks
+
+# Exercise the player on development branches without creating a release.
+on:
+  push:
+    branches-ignore: [main]
+    paths:
+      - .github/workflows/opening.yml
+      - kraken/ArcadiaStartup.*
+      - tests/arcadia_*.cpp
+      - bin/data/kraken.mp4
+
+permissions:
+  contents: read
+
+jobs:
+  playback:
+    runs-on: windows-2025
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@v7
+        with:
+          repository: Rabiehw1/Arcadia
+          ref: 5e4aaeff6521cc76b98fdd2dff0ff036e44b5228
+          persist-credentials: false
+          path: launcher
+          sparse-checkout: assets/branding/power-on.mp4
+          sparse-checkout-cone-mode: false
+      - name: Install Qt Base
+        run: |
+          python -m pip install aqtinstall==3.3.0
+          python -m aqt install-qt windows desktop 6.8.3 win64_msvc2022_64 -O qt --archives qtbase
+      - name: Build and test startup in a game window
+        shell: cmd
+        run: |
+          for /f "usebackq tokens=*" %%i in (`call "%ProgramFiles(x86)%\Microsoft Visual Studio\Installer\vswhere.exe" -latest -property installationPath`) do set "VS=%%i"
+          call "%VS%\VC\Auxiliary\Build\vcvars64.bat" || exit /b 1
+          set "QT=%CD%\qt\6.8.3\msvc2022_64"
+          set "PATH=%QT%\bin;%PATH%"
+          set "QT_PLUGIN_PATH=%QT%\plugins"
+          cl /nologo /std:c++20 /Zc:__cplusplus /permissive- /EHsc /MD tests\arcadia_startup.cpp || exit /b 1
+          arcadia_startup.exe || exit /b 1
+          cl /nologo /std:c++20 /Zc:__cplusplus /permissive- /EHsc /MD /O2 /DUNICODE /D_UNICODE /DWIN32_LEAN_AND_MEAN /I"%QT%\include" /I"%QT%\include\QtCore" /I"%QT%\include\QtGui" tests\arcadia_player.cpp kraken\ArcadiaStartup.cpp /Febin\player-test.exe /link /LIBPATH:"%QT%\lib" Qt6Core.lib Qt6Gui.lib user32.lib || exit /b 1
+          bin\player-test.exe launcher\assets\branding\power-on.mp4 || exit /b 1
+          copy bin\player-test.exe . || exit /b 1
+          player-test.exe launcher\assets\branding\power-on.mp4 --without-console

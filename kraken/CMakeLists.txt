@@ -148,7 +148,9 @@ if (NOT ANDROID)
         add_custom_command(TARGET kraken POST_BUILD
             COMMAND ${CMAKE_COMMAND} -E copy_directory ${CMAKE_SOURCE_DIR}/bin/Icons $<TARGET_FILE_DIR:kraken>/Icons
             COMMAND ${CMAKE_COMMAND} -E copy_directory ${CMAKE_SOURCE_DIR}/bin/GuiConfigs $<TARGET_FILE_DIR:kraken>/GuiConfigs
-            COMMAND ${CMAKE_COMMAND} -E copy_directory ${CMAKE_SOURCE_DIR}/bin/test $<TARGET_FILE_DIR:kraken>/test
+            COMMAND ${CMAKE_COMMAND} -E make_directory $<TARGET_FILE_DIR:kraken>/data
+            COMMAND ${CMAKE_COMMAND} -E copy_if_different ${CMAKE_SOURCE_DIR}/bin/data/arcadia-startup-v1
+                ${CMAKE_SOURCE_DIR}/bin/data/kraken.mp4 $<TARGET_FILE_DIR:kraken>/data
             COMMAND "${WINDEPLOYQT_EXECUTABLE}" --no-compiler-runtime --no-opengl-sw --no-patchqt
                 --no-system-d3d-compiler --no-system-dxc-compiler --no-quick-import
                 --plugindir "$<IF:$<CXX_COMPILER_ID:MSVC>,$<TARGET_FILE_DIR:kraken>/plugins,$<TARGET_FILE_DIR:kraken>/share/qt6/plugins>"

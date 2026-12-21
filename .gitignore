@@ -42,6 +42,10 @@
 
 !/bin
 /bin/*
+!/bin/data/
+/bin/data/*
+!/bin/data/arcadia-startup-v1
+!/bin/data/kraken.mp4
 
 # Audio DLLs
 !/bin/soft_oal.dll

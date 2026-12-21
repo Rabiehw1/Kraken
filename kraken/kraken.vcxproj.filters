@@ -1255,6 +1255,9 @@
     <ClCompile Include="arcadia_session.cpp">
       <Filter>kraken</Filter>
     </ClCompile>
+    <ClCompile Include="ArcadiaStartup.cpp">
+      <Filter>kraken</Filter>
+    </ClCompile>
     <ClCompile Include="gamemode_control.cpp">
       <Filter>kraken</Filter>
     </ClCompile>
@@ -1561,6 +1564,9 @@
       <Filter>kraken</Filter>
     </ClInclude>
     <ClInclude Include="arcadia_session.h">
+      <Filter>kraken</Filter>
+    </ClInclude>
+    <ClInclude Include="ArcadiaStartup.h">
       <Filter>kraken</Filter>
     </ClInclude>
     <ClInclude Include="kraken_release.h">

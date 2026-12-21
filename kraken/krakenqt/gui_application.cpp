@@ -6,6 +6,7 @@
 #include "permissions.h"
 #include "welcome_dialog.h"
 #include "arcadia_session.h"
+#include "ArcadiaStartup.h"
 #include "main_window.h"
 #include "emu_settings.h"
 #include "gui_settings.h"
@@ -723,6 +724,11 @@ std::unique_ptr<gs_frame> gui_application::get_gs_frame()
 	ensure(m_game_window);
 
 #ifdef _WIN32
+	// The first flip normally shows this window, but waits for the opening.
+	const int volume = g_cfg.audio.renderer == audio_renderer::null ? 0 : static_cast<int>(g_cfg.audio.volume.get());
+	if (ArcadiaStartup::Start(frame, volume))
+		static_cast<GSFrameBase*>(frame)->show();
+
 	if (!m_show_gui)
 	{
 		register_device_notification(m_game_window->winId());
@@ -849,10 +855,19 @@ void gui_application::create_callbacks()
 
 	g_emu_callbacks.get_osk_dialog = [this]() -> std::shared_ptr<OskDialogBase> { return m_show_gui ? std::make_shared<osk_dialog_frame>() : nullptr; };
 
+#ifdef _WIN32
+	g_emu_callbacks.before_game_start = ArcadiaStartup::WhenFinished;
+#endif
 	g_emu_callbacks.on_run    = [this](bool start_playtime) { OnEmulatorRun(start_playtime); };
 	g_emu_callbacks.on_pause  = [this]() { OnEmulatorPause(); };
 	g_emu_callbacks.on_resume = [this]() { OnEmulatorResume(true); };
-	g_emu_callbacks.on_stop   = [this]() { OnEmulatorStop(); };
+	g_emu_callbacks.on_stop   = [this]()
+	{
+#ifdef _WIN32
+		ArcadiaStartup::Cancel();
+#endif
+		OnEmulatorStop();
+	};
 	g_emu_callbacks.on_ready  = [this]() { OnEmulatorReady(); };
 
 	g_emu_callbacks.enable_disc_eject  = [this](bool enabled)

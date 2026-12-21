@@ -829,6 +829,7 @@
     </ClCompile>
     <ClCompile Include="kraken.cpp" />
     <ClCompile Include="arcadia_session.cpp" />
+    <ClCompile Include="ArcadiaStartup.cpp" />
     <ClCompile Include="krakenqt\about_dialog.cpp" />
     <ClCompile Include="krakenqt\anaglyph_settings_dialog.cpp" />
     <ClCompile Include="krakenqt\auto_scroll_label.cpp" />
@@ -1195,6 +1196,7 @@
     </CustomBuild>
     <ClInclude Include="kraken.h" />
     <ClInclude Include="arcadia_session.h" />
+    <ClInclude Include="ArcadiaStartup.h" />
     <ClInclude Include="kraken_release.h" />
     <CustomBuild Include="krakenqt\anaglyph_settings_dialog.h">
       <AdditionalInputs Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">$(QTDIR)\bin\moc.exe;%(FullPath)</AdditionalInputs>

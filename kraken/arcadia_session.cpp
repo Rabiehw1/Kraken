@@ -213,6 +213,12 @@ void arcadia::apply_paths(int argc, char** argv)
 				s_game = game_from_listing(args[i + 1]);
 			break;
 		}
+		if (arg == "--arcadia-startup-v1")
+		{
+			// The MP4 and the cover handle must never become the session's game.
+			i += 2;
+			continue;
+		}
 		if (is_path_option(arg))
 		{
 			if (i + 1 >= args.size() || args[i + 1].empty() || args[i + 1] == "--" ||

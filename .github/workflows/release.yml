@@ -189,6 +189,11 @@ jobs:
         if ($LASTEXITCODE -gt 7) { throw "robocopy failed ($LASTEXITCODE)" }
         Copy-Item LICENSE "$pkg\LICENSE.txt"
         Copy-Item README.md $pkg
+        foreach ($file in 'arcadia-startup-v1', 'kraken.mp4') {
+          if (!(Test-Path "$pkg/data/$file" -PathType Leaf) -or !(Get-Item "$pkg/data/$file").Length) {
+            throw "Missing startup asset $file"
+          }
+        }
 
         # The Visual C++ runtime, app-local, so no Redistributable download is needed.
         $vs = & "${env:ProgramFiles(x86)}\Microsoft Visual Studio\Installer\vswhere.exe" -latest -products * -property installationPath
@@ -270,7 +275,7 @@ jobs:
           'Video:', '  Renderer: Vulkan', 'Miscellaneous:', '  Start games in fullscreen mode: false'
         )
         foreach ($pass in 1,2) {
-          $argsList = "-config_path ""$data"" -logs_path ""$logs"" --testconfig --no-gui ""$disc\PS3_DISC.SFB"""
+          $argsList = "-config_path ""$data"" -logs_path ""$logs"" --arcadia-startup-v1 ""$root/power on.mp4"" 0 --testconfig --no-gui ""$disc\PS3_DISC.SFB"""
           $p = Start-Process -FilePath ".\package\kraken.exe" -ArgumentList $argsList -RedirectStandardOutput "profile.txt" -WindowStyle Hidden -Wait -PassThru
           $mode = Get-Content 'profile.txt' -Raw
           Write-Host "Profile check $pass returned $($p.ExitCode) ($mode)"
@@ -279,6 +284,7 @@ jobs:
             throw "Incorrect config path on pass $pass"
           }
           if (!(Test-Path "$data/Kraken.buf")) { throw 'Instance lock used the wrong data folder' }
+          if (Test-Path "$logs/startup.log") { throw 'Opening played during configuration test' }
           $session = Get-Content "$logs/last-session.json" -Raw | ConvertFrom-Json
           if ($session.state -ne 'exited' -or $session.pid -ne $p.Id -or !$session.ended -or $session.game -ne $disc) {
             throw "Incorrect session on pass $pass"

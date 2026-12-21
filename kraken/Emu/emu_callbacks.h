@@ -17,6 +17,8 @@ namespace cfg
 struct emu_callbacks
 {
 	std::function<void(std::function<void()>, atomic_t<u32>*)> call_from_main_thread;
+	// A frontend can defer initial execution without blocking RSX or the main thread.
+	std::function<void(std::function<void()>)> before_game_start;
 	std::function<void(bool)> on_run; // (start_playtime) continuing or going ingame, so start the clock
 	std::function<void()> on_pause;
 	std::function<void()> on_resume;

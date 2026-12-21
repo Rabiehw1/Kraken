@@ -72,6 +72,7 @@ DYNAMIC_IMPORT("ntdll.dll", NtSetTimerResolution, NTSTATUS(ULONG DesiredResoluti
 #include "kraken_version.h"
 #include "kraken_release.h"
 #include "arcadia_session.h"
+#include "ArcadiaStartup.h"
 #include "Emu/System.h"
 #include "Emu/system_config.h"
 #include "Emu/system_utils.hpp"
@@ -904,11 +905,22 @@ int run_kraken(int argc, char** argv)
 
 	// Kraken: Arcadia's -config_path and -logs_path were read in main() (arcadia_session.cpp),
 	// and a disc listed by its PS3_DISC.SFB boots from its folder.
+	ArcadiaStartup::Launch opening;
 	QStringList arguments = app->arguments();
 	for (qsizetype i = 1; i < arguments.size();)
 	{
 		if (arguments[i] == "--")
 			break;
+		if (arguments[i] == "--arcadia-startup-v1")
+		{
+			if (i + 2 >= arguments.size() || !opening.parse(arguments[i + 1].toStdWString(), arguments[i + 2].toStdString()))
+			{
+				sys_log.error("Expected a movie path and decimal cover handle after --arcadia-startup-v1.");
+				return EXIT_FAILURE;
+			}
+			arguments.remove(i, 3);
+			continue;
+		}
 		if (arcadia::is_path_option(arguments[i].toStdString()) && i + 1 < arguments.size())
 		{
 			arguments.remove(i, 2);
@@ -1402,6 +1414,11 @@ int run_kraken(int argc, char** argv)
 			spath = QFileInfo(QString::fromStdString(spath)).absoluteFilePath().toStdString();
 		}
 
+#ifdef _WIN32
+		if (!g_headless && !spath.empty())
+			ArcadiaStartup::Prepare(std::move(opening), fs::get_log_dir());
+#endif
+
 		// Postpone startup to main event loop
 		Emu.CallFromMainThread([path = std::move(spath), kraken_argv = std::move(kraken_argv), config_path = std::move(config_path)]() mutable
 		{
@@ -1412,6 +1429,9 @@ int run_kraken(int argc, char** argv)
 
 			if (const game_boot_result error = Emu.BootGame(path, "", false, config_mode, config_path); error != game_boot_result::no_errors)
 			{
+#ifdef _WIN32
+				ArcadiaStartup::Cancel();
+#endif
 				sys_log.error("Booting '%s' with cli argument failed: reason: %s", path, error);
 
 				if (g_headless || s_no_gui)
