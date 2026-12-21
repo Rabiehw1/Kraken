@@ -7,7 +7,7 @@ permissions:
   contents: read
 defaults:
   run:
-    shell: pwsh
+    shell: bash
 jobs:
   windows:
     name: Build Windows x86-64
