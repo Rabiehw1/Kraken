@@ -44,7 +44,7 @@ namespace rsx
 
 			constexpr u16 title_pt = 13;
 			constexpr u16 caption_pt = 9;
-			constexpr u16 tile_pt = 17;
+			constexpr u16 tile_pt = 14;
 			constexpr u16 row_pt = 15;
 			constexpr u16 detail_pt = 11;
 
@@ -56,13 +56,17 @@ namespace rsx
 				return { r / 255.f, g / 255.f, b / 255.f, a };
 			}
 
-			const color4f paper = rgb(249, 246, 241);
-			const color4f ink = rgb(24, 24, 25);
-			const color4f accent = rgb(15, 35, 173);
-			const color4f border = rgb(179, 174, 165);
+			const color4f paper = rgb(22, 13, 23, 0.98f);
+			const color4f ink = rgb(247, 240, 246);
+			const color4f accent = rgb(133, 24, 53);
+			const color4f border = rgb(89, 53, 72);
 			const color4f white = rgb(255, 255, 255);
-			const color4f grey = rgb(102, 102, 102);
-			const color4f disabled = rgb(24, 24, 25, 0.35f);
+			const color4f grey = rgb(204, 182, 201);
+			const color4f disabled = rgb(154, 131, 149);
+			const color4f glow = rgb(255, 91, 119);
+			constexpr u16 rail_w = 352;
+			constexpr u16 panel_w = 786;
+			constexpr u16 menu_h = 644;
 
 			std::unordered_map<std::string, std::unique_ptr<image_info>> g_icons;
 			std::mutex g_icons_mutex;
@@ -143,28 +147,26 @@ namespace rsx
 				{ "arrow-left", "Return to library" },
 			};
 
-			// Grid position of each tile: row 0 is Resume (full width), rows 1-4 two columns,
-			// row 5 the footer (full width).
-			constexpr int tile_row(game_menu_dialog::tile t)
+			using action = game_menu_dialog::tile;
+			constexpr action root_actions[] = {action::resume, action::save_state, action::load_state, action::settings, action::footer};
+			constexpr const char* tab_names[] = {"General", "Video", "Audio", "Controllers", "PlayStation 3"};
+			struct destination
 			{
-				const int i = static_cast<int>(t);
-				return i == 0 ? 0 : i == 9 ? 5 : 1 + (i - 1) / 2;
-			}
+				const char* label;
+				action command;
+				u32 native_index = 0;
+			};
 
-			constexpr int tile_column(game_menu_dialog::tile t)
-			{
-				const int i = static_cast<int>(t);
-				return (i == 0 || i == 9) ? -1 : (i - 1) % 2;
-			}
-
-			game_menu_dialog::tile tile_at(int row, int column)
-			{
-				if (row <= 0)
-					return game_menu_dialog::tile::resume;
-				if (row >= 5)
-					return game_menu_dialog::tile::footer;
-				return static_cast<game_menu_dialog::tile>(1 + (row - 1) * 2 + std::clamp(column, 0, 1));
-			}
+			// Native indices follow home_menu_settings' page registration order.
+			const std::vector<destination> groups[] = {
+				{{"Screenshot", action::screenshot}, {"Change disc (unavailable)", action::change_disc},
+				 {"Restart game", action::restart}, {"Manage saves", action::manage_saves}},
+				{{"Video settings", action::settings, 1}, {"Overlay settings", action::settings, 4},
+				 {"Performance overlay", action::settings, 5}},
+				{{"Audio settings", action::settings, 0}},
+				{{"Input settings", action::controllers, 2}},
+				{{"Advanced settings", action::settings, 3}, {"Debug settings", action::settings, 6}}
+			};
 
 			std::string size_text(u64 bytes)
 			{
@@ -194,38 +196,27 @@ namespace rsx
 
 		game_menu_dialog::~game_menu_dialog() = default;
 
-		void game_menu_dialog::move(int dx, int dy)
+		void game_menu_dialog::set_render_viewport(u16 width, u16 height)
 		{
-			int row = tile_row(m_focus);
-			int column = tile_column(m_focus);
-
-			if (dx != 0)
+			const bool wide = width >= 960 && width * 3 >= height * 4;
+			std::lock_guard lock(m_mutex);
+			if (wide != m_wide)
 			{
-				if (column < 0)
-					return;
-				const tile next = tile_at(row, column + dx);
-				if (tile_column(next) != column && m_enabled[static_cast<usz>(next)])
-				{
-					m_focus = next;
-					m_column = tile_column(next);
-				}
-				return;
+				m_wide = wide;
+				m_dirty = true;
 			}
+		}
 
-			// Up and down skip greyed-out tiles; full-width rows remember the last column.
-			for (row += dy; row >= 0 && row <= 5; row += dy)
+		void game_menu_dialog::move(int dy)
+		{
+			const auto found = std::find(std::begin(root_actions), std::end(root_actions), m_focus);
+			for (int i = static_cast<int>(found - std::begin(root_actions)) + dy;
+				i >= 0 && i < static_cast<int>(std::size(root_actions)); i += dy)
 			{
-				tile next = tile_at(row, static_cast<int>(m_column));
-				if (!m_enabled[static_cast<usz>(next)] && tile_column(next) >= 0)
+				if (m_enabled[static_cast<usz>(root_actions[i])])
 				{
-					next = tile_at(row, 1 - static_cast<int>(m_column));
-				}
-				if (m_enabled[static_cast<usz>(next)])
-				{
-					m_focus = next;
-					if (tile_column(next) >= 0)
-						m_column = tile_column(next);
-					return;
+					m_focus = root_actions[i];
+					break;
 				}
 			}
 		}
@@ -273,8 +264,41 @@ namespace rsx
 				button_press = pad_button::circle;
 			const bool back = button_press == pad_button::circle;
 
+			if (is_auto_repeat && m_view != view::settings)
+				return;
+
 			switch (m_view)
 			{
+			case view::panel:
+			{
+				auto& selected = m_selection[m_tab];
+				const auto& items = groups[m_tab];
+				if (back)
+				{
+					m_view = view::tiles;
+					m_notice.clear();
+				}
+				else if (button_press == pad_button::L1 || button_press == pad_button::dpad_left || button_press == pad_button::ls_left)
+					m_tab = (m_tab + std::size(groups) - 1) % std::size(groups);
+				else if (button_press == pad_button::R1 || button_press == pad_button::dpad_right || button_press == pad_button::ls_right)
+					m_tab = (m_tab + 1) % std::size(groups);
+				else if (button_press == pad_button::dpad_up || button_press == pad_button::ls_up)
+				{
+					if (selected > 0)
+						--selected;
+				}
+				else if (button_press == pad_button::dpad_down || button_press == pad_button::ls_down)
+					selected = std::min(selected + 1, items.size() - 1);
+				else if (button_press == pad_button::cross)
+				{
+					const auto& item = items[selected];
+					if (item.command == tile::settings || item.command == tile::controllers)
+						open_settings(item.native_index);
+					else
+						choose(item.command);
+				}
+				break;
+			}
 			case view::settings:
 			{
 				if (m_settings->handle_button_press(button_press, is_auto_repeat, m_auto_repeat_ms_interval) == page_navigation::exit)
@@ -289,7 +313,7 @@ namespace rsx
 				if (back)
 				{
 					play_sound(sound_effect::cancel);
-					m_view = view::tiles;
+					m_view = m_view == view::manage_saves ? view::panel : view::tiles;
 					m_notice.clear();
 					m_armed = false;
 					break;
@@ -337,13 +361,9 @@ namespace rsx
 				switch (button_press)
 				{
 				case pad_button::dpad_up:
-				case pad_button::ls_up: move(0, -1); break;
+				case pad_button::ls_up: move(-1); break;
 				case pad_button::dpad_down:
-				case pad_button::ls_down: move(0, 1); break;
-				case pad_button::dpad_left:
-				case pad_button::ls_left: move(-1, 0); break;
-				case pad_button::dpad_right:
-				case pad_button::ls_right: move(1, 0); break;
+				case pad_button::ls_down: move(1); break;
 				case pad_button::cross:
 					play_sound(sound_effect::accept);
 					choose(m_focus);
@@ -374,8 +394,8 @@ namespace rsx
 			case tile::resume: begin_close(after_close::resume); break;
 			case tile::save_state: begin_close(after_close::save_state); break;
 			case tile::load_state: open_page(view::load_state); break;
-			case tile::controllers: open_settings(true); break;
-			case tile::settings: open_settings(false); break;
+			case tile::controllers: open_settings(2); break;
+			case tile::settings: m_view = view::panel; break;
 			case tile::change_disc: break;
 			case tile::screenshot: begin_close(after_close::screenshot); break;
 			case tile::restart: begin_close(after_close::restart); break;
@@ -556,15 +576,12 @@ namespace rsx
 			m_enabled[static_cast<usz>(tile::load_state)] = boot_current_game_savestate(true, 1);
 		}
 
-		void game_menu_dialog::open_settings(bool controllers)
+		void game_menu_dialog::open_settings(u32 index)
 		{
 			// The same snapshot backs Discard, explicit Save and leaving the menu.
 			g_backup_cfg.from_string(g_cfg.to_string());
 			m_settings = std::make_shared<home_menu_settings>(20, 85, virtual_width - 2 * 20, 540, false, nullptr);
-			if (controllers)
-			{
-				m_settings->select_tab(2); // Audio, Video, Input...
-			}
+			m_settings->select_tab(index);
 			m_notice.clear();
 			m_view = view::settings;
 		}
@@ -587,7 +604,7 @@ namespace rsx
 
 			play_sound(sound_effect::cancel);
 			m_settings.reset();
-			m_view = view::tiles;
+			m_view = view::panel;
 			m_dirty = true;
 		}
 
@@ -664,20 +681,16 @@ namespace rsx
 
 		void game_menu_dialog::build_tiles(compiled_resource& out, s16 x, s16 y, u16 w)
 		{
-			const u16 col_w = (w - gap) / 2;
-
-			for (usz i = 0; i < static_cast<usz>(tile::count); i++)
+			for (usz row_index = 0; row_index < std::size(root_actions); ++row_index)
 			{
-				const tile t = static_cast<tile>(i);
-				const int row = tile_row(t);
-				const int column = tile_column(t);
+				const tile t = root_actions[row_index];
+				const usz i = static_cast<usz>(t);
 				const bool focused = m_focus == t;
 				const bool enabled = m_enabled[i];
 				const bool footer = t == tile::footer;
-
-				const s16 ty = static_cast<s16>(y + row * (tile_h + gap) + (footer ? 4 + 1 + 8 - gap : 0));
-				const s16 tx = static_cast<s16>(column <= 0 ? x : x + col_w + gap);
-				const u16 tw = column < 0 ? w : col_w;
+				const s16 ty = static_cast<s16>(y + row_index * (tile_h + gap) + (footer ? 10 : 0));
+				const s16 tx = x;
+				const u16 tw = w;
 
 				if (footer)
 				{
@@ -686,11 +699,11 @@ namespace rsx
 				}
 
 				if (focused)
-					add_box(out, tx, ty, tw, tile_h, accent, accent, 0);
+					add_box(out, tx, ty, tw, tile_h, accent, glow, 1);
 				else if (!footer)
 					add_box(out, tx, ty, tw, tile_h, paper, border, 1);
 
-				const color4f text_color = focused ? white : !enabled ? disabled : footer ? accent : ink;
+				const color4f text_color = focused ? white : !enabled ? disabled : footer ? glow : ink;
 				const std::string text = footer && !g_kraken_started_by_arcadia ? "Quit Kraken" : tiles[i].text;
 
 				add_icon(out, static_cast<s16>(tx + 16), static_cast<s16>(ty + (tile_h - icon_size) / 2), icon_size, tiles[i].icon, text_color);
@@ -732,6 +745,41 @@ namespace rsx
 			add_text(out, x, hint_y, w, 20, m_notice.empty() ? hint : m_notice, detail_pt, grey);
 		}
 
+		void game_menu_dialog::build_panel(s16 x, s16 y)
+		{
+			auto& out = m_compiled;
+			add_box(out, x, y, panel_w, menu_h, paper, border, 1, 12);
+			x += pad;
+			y += pad;
+			add_text(out, x, y, 440, 42, "Settings", 22, white);
+			y += 56;
+			constexpr u16 tab_width = (panel_w - 2 * pad) / 5;
+			for (usz i = 0; i < std::size(tab_names); ++i)
+			{
+				const s16 tx = static_cast<s16>(x + i * tab_width);
+				add_text(out, tx, y, tab_width, 36, tab_names[i], 13, i == m_tab ? glow : ink);
+				if (i == m_tab)
+					add_box(out, tx, y + 38, tab_width - 10, 3, glow, glow, 0, 0);
+			}
+			y += 64;
+			const auto& items = groups[m_tab];
+			constexpr u16 inner = panel_w - 2 * pad;
+			for (usz i = 0; i < items.size(); ++i)
+			{
+				const auto& item = items[i];
+				const usz id = static_cast<usz>(item.command);
+				const bool active = i == m_selection[m_tab];
+				const color4f color = m_enabled[id] ? ink : disabled;
+				add_box(out, x, y, inner, tile_h, active ? accent : paper, active ? glow : border, 1);
+				add_icon(out, x + 14, y + 13, icon_size, tiles[id].icon, color);
+				add_text(out, x + 50, y, inner - 60, tile_h, item.label, tile_pt, color);
+				y += tile_h + gap;
+			}
+			add_text(out, x, y + 20, inner, 48, m_notice, detail_pt, grey);
+			add_text(out, x, (virtual_height + menu_h) / 2 - 54, inner, 32,
+				"LB / RB   Switch tab       A   Select       B   Back", 12, grey);
+		}
+
 		void game_menu_dialog::build()
 		{
 			m_compiled.clear();
@@ -740,6 +788,38 @@ namespace rsx
 			overlay_element dim(virtual_width, virtual_height);
 			dim.back_color = { 0.f, 0.f, 0.f, 90.f / 255.f };
 			m_compiled.add(dim.get_compiled());
+
+			if (m_view == view::tiles || m_view == view::panel)
+			{
+				const bool panel = m_view == view::panel;
+				const bool split = panel && m_wide;
+				const u16 width = split ? rail_w + 20 + panel_w : panel ? panel_w : rail_w;
+				const s16 left = static_cast<s16>((virtual_width - width) / 2);
+				constexpr s16 top = (virtual_height - menu_h) / 2;
+				if (!panel || split)
+				{
+					add_box(m_compiled, left, top, rail_w, menu_h, paper, border, 1, 12);
+					auto art = [&](const char* name, s16 offset, u16 w, u16 h)
+					{
+						if (const auto* info = icon(name))
+						{
+							image_view image(w, h);
+							image.set_pos(static_cast<s16>(left + (rail_w - w) / 2), top + offset);
+							image.set_raw_image(info);
+							image.back_color.a = 0.f;
+							image.fore_color = white;
+							m_compiled.add(image.get_compiled());
+						}
+					};
+					art("kraken-mark", 4, 308, 252);
+					art("kraken-caption", 245, 320, 75);
+					build_tiles(m_compiled, left + pad, top + 335, rail_w - 2 * pad);
+				}
+				if (panel)
+					build_panel(static_cast<s16>(left + (split ? rail_w + 20 : 0)), top);
+				m_dirty = false;
+				return;
+			}
 
 			const s16 x = static_cast<s16>((virtual_width - card_w) / 2);
 			const s16 y = static_cast<s16>((virtual_height - card_h) / 2);
@@ -751,15 +831,7 @@ namespace rsx
 			add_text(m_compiled, static_cast<s16>(x + pad), static_cast<s16>(y + pad + title_h), card_w - 2 * pad, caption_h,
 				g_kraken_started_by_arcadia ? "ARCADIA / KRAKEN" : "KRAKEN", caption_pt, grey);
 
-			if (m_view == view::tiles && !m_notice.empty())
-				add_text(m_compiled, static_cast<s16>(x + pad), static_cast<s16>(y + card_h + gap), card_w - 2 * pad, 36, m_notice, detail_pt, white);
-
-			const s16 body_y = static_cast<s16>(y + header_h);
-			if (m_view == view::tiles)
-				build_tiles(m_compiled, static_cast<s16>(x + pad), body_y, card_w - 2 * pad);
-			else
-				build_page(m_compiled, static_cast<s16>(x + pad), body_y, card_w - 2 * pad);
-
+			build_page(m_compiled, static_cast<s16>(x + pad), static_cast<s16>(y + header_h), card_w - 2 * pad);
 			m_dirty = false;
 		}
 

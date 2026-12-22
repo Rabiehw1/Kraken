@@ -10,8 +10,7 @@
 #include <string>
 #include <vector>
 
-// Arcadia's game menu (Arcadia's docs/game-menu-and-settings.md): one card with the
-// family's nine tiles and a footer, drawn over the paused game. Guide (the PS button)
+// Arcadia's game menu (Arcadia's docs/game-menu-and-settings.md): five actions over the paused game. Guide (the PS button)
 // or Escape opens it; B, Guide or Escape closes it.
 
 // Set by Kraken's command line handling when Arcadia started the game (caption and footer).
@@ -29,6 +28,7 @@ namespace rsx
 			game_menu_dialog();
 			~game_menu_dialog() override;
 
+			void set_render_viewport(u16 width, u16 height) override;
 			void update(u64 timestamp_us) override;
 			void on_button_pressed(pad_button button_press, bool is_auto_repeat) override;
 			compiled_resource get_compiled() override;
@@ -57,6 +57,7 @@ namespace rsx
 			enum class view : u8
 			{
 				tiles,
+				panel,
 				load_state,
 				manage_saves,
 				settings,
@@ -83,7 +84,9 @@ namespace rsx
 
 			view m_view = view::tiles;
 			tile m_focus = tile::resume;
-			u32 m_column = 0;
+			bool m_wide = true;
+			usz m_tab = 0;
+			usz m_selection[5]{};
 			bool m_enabled[static_cast<usz>(tile::count)]{};
 
 			std::vector<row> m_rows;
@@ -106,11 +109,12 @@ namespace rsx
 			std::mutex m_mutex;
 
 			void choose(tile t);
-			void move(int dx, int dy);
+			void move(int dy);
+			void build_panel(s16 x, s16 y);
 			void begin_close(after_close action, u32 state_index = 0);
 			void finish_close();
 			void open_page(view v);
-			void open_settings(bool controllers);
+			void open_settings(u32 index);
 			void leave_settings();
 			void list_states();
 			void list_saves();
